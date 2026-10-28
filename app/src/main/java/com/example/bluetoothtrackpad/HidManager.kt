@@ -28,6 +28,22 @@ class HidManager private constructor(val context: Context) {
 
         var isInitialized = false
 
+    fun reinitialize(sdp: BluetoothHidDeviceAppSdpSettings, callback: BluetoothHidDevice.Callback) {
+        hidCallback = callback
+        sdpSettings = sdp
+        if (hidDevice != null) {
+            try {
+                hidDevice?.unregisterApp()
+            } catch (e: Exception) {
+                // Ignore if not previously registered
+            }
+            hidDevice?.registerApp(sdpSettings, null, null, Executors.newSingleThreadExecutor(), baseHidCallback)
+        } else {
+            isInitialized = false
+            initialize(sdp, callback)
+        }
+    }
+
     fun initialize(sdp: BluetoothHidDeviceAppSdpSettings, callback: BluetoothHidDevice.Callback) {
         hidCallback = callback
         sdpSettings = sdp

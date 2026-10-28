@@ -1,349 +1,523 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#0E0E12"
     tools:context=".MainActivity">
 
-    <HorizontalScrollView
-        android:id="@+id/topBar"
+    <!-- Main Screen Content -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:scrollbars="none"
-        app:layout_constraintTop_toTopOf="parent">
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="8dp">
+        android:layout_height="match_parent">
 
-        <Button
-            android:id="@+id/btnInit"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Init" />
+        <!-- Modern Fixed Header Bar (No Sliding!) -->
+        <RelativeLayout
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_top_bar"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            app:layout_constraintTop_toTopOf="parent">
 
-        <Button
-            android:id="@+id/btnConnect"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Conn" />
+            <!-- Hamburger Menu Button -->
+            <ImageButton
+                android:id="@+id/btnMenu"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_centerVertical="true"
+                android:background="@drawable/bg_btn_icon"
+                android:contentDescription="Menu"
+                android:padding="8dp"
+                android:src="@drawable/ic_menu"
+                app:tint="#FFFFFF" />
 
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:layout_marginStart="4dp"
-            android:text="Disconnected"
-            android:layout_weight="1" />
-
-        <Button
-            android:id="@+id/btnFullscreen"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:text="Full" />
-
-            <Button
-                android:id="@+id/btnSettings"
+            <!-- Title & Status Pill -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Set"
-                android:layout_marginEnd="8dp"
-                android:backgroundTint="#666"/>
-        <Spinner
-            android:id="@+id/spinnerMode"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:entries="@array/mode_array" />
-        </LinearLayout>
-    </HorizontalScrollView>
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12dp"
+                android:layout_toEndOf="@id/btnMenu"
+                android:orientation="vertical">
 
-    <FrameLayout
-        android:id="@+id/contentContainer"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/topBar"
-        app:layout_constraintBottom_toBottomOf="parent">
+                <TextView
+                    android:id="@+id/tvHeaderTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Dashboard"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
-        <!-- Mode 1: Trackpad Only -->
-        <LinearLayout
-            android:id="@+id/layoutTrackpadOnly"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
+                <!-- Status Pill -->
+                <LinearLayout
+                    android:id="@+id/statusPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-            <View
-                android:id="@+id/touchArea1"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="#222" />
+                    <View
+                        android:id="@+id/dotStatus"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@drawable/dot_disconnected" />
 
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="Disconnected"
+                        android:textColor="#8E92A4"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Right Actions -->
             <LinearLayout
-                android:id="@+id/trackpadButtonsContainer1"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <Button
-                    android:id="@+id/btnLeftClick1"
-                    android:layout_width="0dp"
-                    android:layout_height="80dp"
-                    android:layout_weight="1"
-                    android:text="Left" />
+                <ImageButton
+                    android:id="@+id/btnInit"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_btn_icon"
+                    android:contentDescription="Broadcast"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_broadcast"
+                    app:tint="#A0A5BA" />
 
-                <Button
-                    android:id="@+id/btnMiddleClick1"
-                    android:layout_width="0dp"
-                    android:layout_height="80dp"
-                    android:layout_weight="1"
-                    android:text="Mid" />
+                <ImageButton
+                    android:id="@+id/btnConnect"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_btn_icon"
+                    android:contentDescription="Connect"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_bluetooth"
+                    app:tint="#A0A5BA" />
 
-                <Button
-                    android:id="@+id/btnRightClick1"
+                <ImageButton
+                    android:id="@+id/btnFullscreen"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_btn_icon"
+                    android:contentDescription="Fullscreen"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_fullscreen"
+                    app:tint="#A0A5BA" />
+
+                <ImageButton
+                    android:id="@+id/btnSettings"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_btn_icon"
+                    android:contentDescription="Settings"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_settings"
+                    app:tint="#A0A5BA" />
+
+                <!-- Hidden Spinner to preserve backward compatibility if needed -->
+                <Spinner
+                    android:id="@+id/spinnerMode"
                     android:layout_width="0dp"
-                    android:layout_height="80dp"
-                    android:layout_weight="1"
-                    android:text="Right" />
+                    android:layout_height="0dp"
+                    android:visibility="gone" />
             </LinearLayout>
-        </LinearLayout>
+        </RelativeLayout>
 
-        <!-- Mode 2: Trackpad + Keyboard -->
-        <LinearLayout
-            android:id="@+id/layoutTrackpadKeyboard"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <View
-                android:id="@+id/touchArea2"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="#333" />
-                
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnLeftClick2"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="1"
-                    android:text="Left" />
-
-                <Button
-                    android:id="@+id/btnMiddleClick2"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="1"
-                    android:text="Mid" />
-
-                <Button
-                    android:id="@+id/btnRightClick2"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="1"
-                    android:text="Right" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="4dp">
-
-                <EditText
-                    android:id="@+id/etImmediateSend"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:hint="Immediate typing..." />
-
-                <Button
-                    android:id="@+id/btnSpecialKeys"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Special Keys" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="4dp">
-
-                <EditText
-                    android:id="@+id/etStringSend"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:hint="Type string and send..." />
-
-                <Button
-                    android:id="@+id/btnSendString"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Send" />
-
-                <Button
-                    android:id="@+id/btnClipboard"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Clipboard" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Mode 3: Thinkpad Style -->
+        <!-- Main Content Area -->
         <FrameLayout
-            android:id="@+id/layoutThinkpad"
+            android:id="@+id/contentContainer"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone"
-            android:background="#2a2a2a">
-            
-            <View
-                android:id="@+id/touchArea3"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/topBar">
+
+            <!-- Mode 0: Dashboard (NEW Landing Page) -->
+            <include
+                android:id="@+id/layoutDashboard"
+                layout="@layout/layout_dashboard"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-            
-            <!-- Dynamically populated in Kotlin -->
-        </FrameLayout>
+                android:layout_height="match_parent"
+                android:visibility="visible" />
 
-        <!-- Mode 4: Multimedia Control -->
-        <LinearLayout
-            android:id="@+id/layoutMultimedia"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:visibility="gone"
-            android:background="#2a2a2a"
-            android:padding="16dp">
-            
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Media Controls"
-                android:textColor="#FFF"
-                android:textSize="20sp"
-                android:layout_marginBottom="16dp"/>
-
-            <GridLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:columnCount="3"
-                android:rowCount="4"
-                android:useDefaultMargins="true"
-                android:alignmentMode="alignBounds">
-
-                <!-- Row 1: Volume -->
-                <Button android:id="@+id/btnVolDown" android:text="Vol -" />
-                <Button android:id="@+id/btnMute" android:text="Mute" />
-                <Button android:id="@+id/btnVolUp" android:text="Vol +" />
-
-                <!-- Row 2: Media -->
-                <Button android:id="@+id/btnPrevTrack" android:text="Prev" />
-                <Button android:id="@+id/btnPlayPause" android:text="Play/Pause" />
-                <Button android:id="@+id/btnNextTrack" android:text="Next" />
-                
-                <!-- Row 3: Brightness -->
-                <Button android:id="@+id/btnBrightDown" android:text="Bright -" />
-                <Space android:layout_width="50dp" />
-                <Button android:id="@+id/btnBrightUp" android:text="Bright +" />
-                
-                <!-- Row 4: Display Mode -->
-                <Button android:id="@+id/btnDisplayMode" android:layout_columnSpan="3" android:layout_gravity="fill_horizontal" android:text="Toggle Display (Win+P)" />
-            </GridLayout>
-        </LinearLayout>
-
-        <!-- Mode 5: Presentation Mode -->
-        <LinearLayout
-            android:id="@+id/layoutPresentation"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:visibility="gone"
-            android:background="#2a2a2a">
-            
+            <!-- Mode 1: Trackpad Only -->
             <LinearLayout
+                android:id="@+id/layoutTrackpadOnly"
                 android:layout_width="match_parent"
-                android:layout_height="100dp"
-                android:orientation="horizontal">
-                
-                <Button
-                    android:id="@+id/btnF5"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View
+                    android:id="@+id/touchArea1"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:text="F5 (Start)" />
+                    android:background="#18191E" />
+
+                <LinearLayout
+                    android:id="@+id/trackpadButtonsContainer1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#14151A"
+                    android:orientation="horizontal"
+                    android:padding="4dp">
+
+                    <Button
+                        android:id="@+id/btnLeftClick1"
+                        android:layout_width="0dp"
+                        android:layout_height="72dp"
+                        android:layout_margin="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Left"
+                        android:textColor="#E2E8F0" />
+
+                    <Button
+                        android:id="@+id/btnMiddleClick1"
+                        android:layout_width="0dp"
+                        android:layout_height="72dp"
+                        android:layout_margin="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Mid"
+                        android:textColor="#E2E8F0" />
+
+                    <Button
+                        android:id="@+id/btnRightClick1"
+                        android:layout_width="0dp"
+                        android:layout_height="72dp"
+                        android:layout_margin="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Right"
+                        android:textColor="#E2E8F0" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Mode 2: Trackpad + Keyboard -->
+            <LinearLayout
+                android:id="@+id/layoutTrackpadKeyboard"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View
+                    android:id="@+id/touchArea2"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="#18191E" />
                     
-                <Button
-                    android:id="@+id/btnEsc"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:text="Esc (Stop)" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#14151A"
+                    android:orientation="horizontal"
+                    android:padding="4dp">
+
+                    <Button
+                        android:id="@+id/btnLeftClick2"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Left"
+                        android:textColor="#E2E8F0" />
+
+                    <Button
+                        android:id="@+id/btnMiddleClick2"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Mid"
+                        android:textColor="#E2E8F0" />
+
+                    <Button
+                        android:id="@+id/btnRightClick2"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Right"
+                        android:textColor="#E2E8F0" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#14151A"
+                    android:orientation="horizontal"
+                    android:padding="6dp">
+
+                    <EditText
+                        android:id="@+id/etImmediateSend"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card"
+                        android:hint="Immediate typing..."
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#6B7280" />
+
+                    <Button
+                        android:id="@+id/btnSpecialKeys"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Special Keys"
+                        android:textColor="#E2E8F0" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#14151A"
+                    android:orientation="horizontal"
+                    android:padding="6dp">
+
+                    <EditText
+                        android:id="@+id/etStringSend"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card"
+                        android:hint="Type string and send..."
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#6B7280" />
+
+                    <Button
+                        android:id="@+id/btnSendString"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_btn_primary"
+                        android:text="Send"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/btnClipboard"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Paste"
+                        android:textColor="#E2E8F0" />
+                </LinearLayout>
             </LinearLayout>
 
-            <TextView
+            <!-- Mode 3: Thinkpad Style -->
+            <FrameLayout
+                android:id="@+id/layoutThinkpad"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Pointer Area"
-                android:textAlignment="center"
-                android:textColor="#FFF"
-                android:padding="8dp"/>
+                android:layout_height="match_parent"
+                android:background="#18191E"
+                android:visibility="gone">
                 
-            <View
-                android:id="@+id/touchAreaPresentation"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="#1a1a1a" />
+                <View
+                    android:id="@+id/touchArea3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
 
+            <!-- Mode 4: Multimedia Control -->
             <LinearLayout
+                android:id="@+id/layoutMultimedia"
                 android:layout_width="match_parent"
-                android:layout_height="120dp"
-                android:orientation="horizontal">
+                android:layout_height="match_parent"
+                android:background="#0E0E12"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+                
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="20dp"
+                    android:text="Media Controls"
+                    android:textColor="#FFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btnPrevSlide"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:text="&lt; Prev"
-                    android:textSize="24sp" />
+                <GridLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2"
+                    android:rowCount="3"
+                    android:useDefaultMargins="true">
 
-                <Button
-                    android:id="@+id/btnNextSlide"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:text="Next &gt;"
-                    android:textSize="24sp" />
+                    <Button
+                        android:id="@+id/btnPlayPause"
+                        android:layout_width="140dp"
+                        android:layout_height="80dp"
+                        android:background="@drawable/bg_btn_primary"
+                        android:text="Play/Pause"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp" />
+
+                    <Button
+                        android:id="@+id/btnMute"
+                        android:layout_width="140dp"
+                        android:layout_height="80dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Mute"
+                        android:textColor="#E2E8F0"
+                        android:textSize="16sp" />
+
+                    <Button
+                        android:id="@+id/btnVolumeUp"
+                        android:layout_width="140dp"
+                        android:layout_height="80dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Vol +"
+                        android:textColor="#E2E8F0"
+                        android:textSize="18sp" />
+
+                    <Button
+                        android:id="@+id/btnVolumeDown"
+                        android:layout_width="140dp"
+                        android:layout_height="80dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Vol -"
+                        android:textColor="#E2E8F0"
+                        android:textSize="18sp" />
+
+                    <Button
+                        android:id="@+id/btnPrevTrack"
+                        android:layout_width="140dp"
+                        android:layout_height="80dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="&lt;&lt; Prev"
+                        android:textColor="#E2E8F0"
+                        android:textSize="16sp" />
+
+                    <Button
+                        android:id="@+id/btnNextTrack"
+                        android:layout_width="140dp"
+                        android:layout_height="80dp"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Next &gt;&gt;"
+                        android:textColor="#E2E8F0"
+                        android:textSize="16sp" />
+                </GridLayout>
             </LinearLayout>
-        </LinearLayout>
-        <FrameLayout
-            android:id="@+id/layoutCustom"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone" />
-        <!-- Mode 6: Xbox Controller Mode -->
-        <FrameLayout
-            android:id="@+id/layoutGamepad"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone"
-            android:background="#1a1a1a">
+
+            <!-- Mode 5: Presentation Mode -->
+            <LinearLayout
+                android:id="@+id/layoutPresentation"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#0E0E12"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnStartPresentation"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_primary"
+                        android:text="Start (F5)"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/btnBlackScreen"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="Black (B)"
+                        android:textColor="#E2E8F0" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnPrevSlide"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_secondary"
+                        android:text="&lt; Prev"
+                        android:textColor="#E2E8F0"
+                        android:textSize="24sp" />
+
+                    <Button
+                        android:id="@+id/btnNextSlide"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_primary"
+                        android:text="Next &gt;"
+                        android:textColor="#FFFFFF"
+                        android:textSize="24sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Custom Layout Container -->
+            <FrameLayout
+                android:id="@+id/layoutCustom"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <!-- Mode 6: Gamepad -->
+            <FrameLayout
+                android:id="@+id/layoutGamepad"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#141416"
+                android:visibility="gone" />
         </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Auto-Hiding Navigation Drawer -->
+    <include
+        layout="@layout/nav_drawer_content"
+        android:layout_width="280dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start" />
 
-    </FrameLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.drawerlayout.widget.DrawerLayout>

@@ -66,15 +66,23 @@ class GamepadView @JvmOverloads constructor(
 
     private val btns = mutableMapOf<String, RectF>()
 
-    // IDs for buttons (1 to 16)
-    // 1: A, 2: B, 3: X, 4: Y
-    // 5: LB, 6: RB, 7: LT, 8: RT
-    // 9: Select, 10: Start, 11: L3, 12: R3, 13: W Logo
-                        private val btnMasks = mapOf(
-        "A" to 1, "B" to 2, "Y" to 8, "X" to 16,
-        "LB" to 64, "RB" to 128, 
-        "Select" to 1024, "Start" to 2048, "W" to 4096,
-        "L3" to 8192, "R3" to 16384
+    // IDs for buttons (1 to 16, 0-indexed bit shifts):
+    // Bit 0: A, Bit 1: B, Bit 2: X, Bit 3: Y
+    // Bit 4: LB, Bit 5: RB
+    // Bit 6: Select / View, Bit 7: Start / Menu
+    // Bit 8: W / Guide (Xbox), Bit 9: L3 (Left Stick), Bit 10: R3 (Right Stick)
+    private val btnMasks = mapOf(
+        "A" to (1 shl 0),
+        "B" to (1 shl 1),
+        "X" to (1 shl 2),
+        "Y" to (1 shl 3),
+        "LB" to (1 shl 4),
+        "RB" to (1 shl 5),
+        "Select" to (1 shl 6),
+        "Start" to (1 shl 7),
+        "W" to (1 shl 8),
+        "L3" to (1 shl 9),
+        "R3" to (1 shl 10)
     )
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

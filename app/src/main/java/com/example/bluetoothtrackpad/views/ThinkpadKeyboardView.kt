@@ -34,6 +34,11 @@ class ThinkpadKeyboardView @JvmOverloads constructor(
     private val mouseBtnMidPaint = Paint().apply { color = Color.parseColor("#2951cc"); style = Paint.Style.FILL }
     private val mouseBtnRightPaint = Paint().apply { color = Color.parseColor("#d83a3a"); style = Paint.Style.FILL }
 
+    // Gboard-like key pop-up preview paints
+    private val keyPopupPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#252836"); style = Paint.Style.FILL }
+    private val keyPopupStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#6366F1"); style = Paint.Style.STROKE; strokeWidth = 3f }
+    private val popupTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = 52f; typeface = Typeface.DEFAULT_BOLD }
+
     private data class DrawnKey(val key: KeyboardKey, val rect: RectF)
     private val drawnKeys = mutableListOf<DrawnKey>()
     
@@ -240,6 +245,24 @@ class ThinkpadKeyboardView @JvmOverloads constructor(
             
             val textY = inset.centerY() - (textPaint.descent() + textPaint.ascent()) / 2
             canvas.drawText(dk.key.label, inset.centerX(), textY, textPaint)
+        }
+
+        // Draw Gboard-like elevated pop-up preview for pressed keys
+        for (activeKey in pointerToKey.values) {
+            val dk = drawnKeys.find { it.key == activeKey } ?: continue
+            val r = dk.rect
+            val popupW = max(r.width() * 1.35f, 64f)
+            val popupH = max(r.height() * 1.5f, 75f)
+            val popupRect = RectF(
+                r.centerX() - popupW / 2f,
+                r.top - popupH + 8f,
+                r.centerX() + popupW / 2f,
+                r.top + 8f
+            )
+            canvas.drawRoundRect(popupRect, 16f, 16f, keyPopupPaint)
+            canvas.drawRoundRect(popupRect, 16f, 16f, keyPopupStrokePaint)
+            val popupTextY = popupRect.centerY() - (popupTextPaint.descent() + popupTextPaint.ascent()) / 2
+            canvas.drawText(dk.key.label, popupRect.centerX(), popupTextY, popupTextPaint)
         }
 
         // Draw Mouse Buttons (Portrait and Landscape)

@@ -3,6 +3,7 @@ package com.example.bluetoothtrackpad
 import android.content.Intent
 import android.Manifest
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHidDevice
 import android.bluetooth.BluetoothHidDeviceAppSdpSettings
@@ -10,11 +11,16 @@ import android.bluetooth.BluetoothProfile
 import android.content.pm.PackageManager
 import android.os.Build
 
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.OnBackPressedCallback
 import android.widget.Button
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.ScrollView
 import android.os.Bundle
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -31,6 +37,9 @@ import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Executors
 
 @SuppressLint("MissingPermission")
@@ -48,18 +57,36 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private lateinit var hidManager: HidManager
     
-    // upar wale buttons wagera
-    private lateinit var btnInit: Button
-    private lateinit var btnConnect: Button
+    // Header & Drawer views
+    private lateinit var drawerLayout: DrawerLayout
+    private lateinit var btnMenu: ImageButton
+    private lateinit var tvHeaderTitle: TextView
     private lateinit var tvStatus: TextView
+    private lateinit var tvDrawerStatus: TextView
+    private lateinit var dotStatus: View
+    private lateinit var btnInit: ImageButton
+    private lateinit var btnConnect: ImageButton
+    private lateinit var btnFullscreen: ImageButton
+    private lateinit var btnSettings: ImageButton
     private lateinit var spinnerMode: Spinner
 
-    // alag alag screens ka setup
+    // Dashboard views
+    private lateinit var layoutDashboard: View
+    private lateinit var tvDashboardStatusTitle: TextView
+    private lateinit var tvDashboardDeviceDetails: TextView
+    private lateinit var dotDashboardStatus: View
+    private lateinit var ivDashboardStatusIcon: ImageView
+    private lateinit var tvDashboardLogs: TextView
+    private lateinit var scrollDashboardLogs: ScrollView
+
+    // Sub-mode layouts
     private lateinit var layoutTrackpadOnly: View
     private lateinit var layoutTrackpadKeyboard: View
     private lateinit var layoutThinkpad: FrameLayout
     private lateinit var layoutMultimedia: View
     private lateinit var layoutPresentation: View
+    private lateinit var layoutGamepad: FrameLayout
+    private lateinit var layoutCustom: FrameLayout
     private lateinit var layouts: Array<View>
 
     // pehla wala trackpad (sirf mouse)
@@ -77,8 +104,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     // ye apna naya thinkpad clit wala mode hai (mode 3)
     private lateinit var thinkpadKeyboardView: com.example.bluetoothtrackpad.views.ThinkpadKeyboardView
     
-    private lateinit var layoutGamepad: FrameLayout
-    private lateinit var layoutCustom: FrameLayout
     private lateinit var gamepadView: com.example.bluetoothtrackpad.views.GamepadView
     
     private lateinit var etImmediateSend: EditText
@@ -110,7 +135,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private val requestPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
             if (permissions[Manifest.permission.BLUETOOTH_CONNECT] == true && permissions[Manifest.permission.BLUETOOTH_ADVERTISE] == true) {
-                startDiscovery()
+                startResetAndDiscovery()
             } else {
                 Toast.makeText(this, "Bluetooth permission is required", Toast.LENGTH_SHORT).show()
             }
@@ -121,17 +146,98 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         setContentView(R.layout.activity_main)
 
         topBar = findViewById(R.id.topBar)
-
+        drawerLayout = findViewById(R.id.drawerLayout)
+        btnMenu = findViewById(R.id.btnMenu)
+        tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
+        tvStatus = findViewById(R.id.tvStatus)
+        dotStatus = findViewById(R.id.dotStatus)
         btnInit = findViewById(R.id.btnInit)
-        val btnFullscreen = findViewById<Button>(R.id.btnFullscreen)
-        btnFullscreen.setOnClickListener {
-            enterFullscreen()
+        btnConnect = findViewById(R.id.btnConnect)
+        btnFullscreen = findViewById(R.id.btnFullscreen)
+        btnSettings = findViewById(R.id.btnSettings)
+        spinnerMode = findViewById(R.id.spinnerMode)
+
+        // Drawer header
+        tvDrawerStatus = findViewById(R.id.tvDrawerStatus)
+
+        // Dashboard views
+        layoutDashboard = findViewById(R.id.layoutDashboard)
+        tvDashboardStatusTitle = findViewById(R.id.tvDashboardStatusTitle)
+        tvDashboardDeviceDetails = findViewById(R.id.tvDashboardDeviceDetails)
+        dotDashboardStatus = findViewById(R.id.dotDashboardStatus)
+        ivDashboardStatusIcon = findViewById(R.id.ivDashboardStatusIcon)
+        tvDashboardLogs = findViewById(R.id.tvDashboardLogs)
+        scrollDashboardLogs = findViewById(R.id.scrollDashboardLogs)
+
+        // Menu drawer toggle
+        btnMenu.setOnClickListener {
+            if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                drawerLayout.closeDrawer(GravityCompat.START)
+            } else {
+                drawerLayout.openDrawer(GravityCompat.START)
+            }
         }
 
+        // Fullscreen toggle
+        btnFullscreen.setOnClickListener {
+            if (isFullscreen) {
+                exitFullscreen()
+            } else {
+                enterFullscreen()
+            }
+        }
+
+        // Settings button
+        btnSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        // Drawer Navigation Items
+        findViewById<View>(R.id.navItemDashboard).setOnClickListener { switchLayout(0) }
+        findViewById<View>(R.id.navItemTrackpad).setOnClickListener { switchLayout(1) }
+        findViewById<View>(R.id.navItemKeyboard).setOnClickListener { switchLayout(2) }
+        findViewById<View>(R.id.navItemThinkpad).setOnClickListener { switchLayout(3) }
+        findViewById<View>(R.id.navItemGamepad).setOnClickListener { switchLayout(4) }
+        findViewById<View>(R.id.navItemMedia).setOnClickListener { switchLayout(5) }
+        findViewById<View>(R.id.navItemPresentation).setOnClickListener { switchLayout(6) }
+        findViewById<View>(R.id.navItemLayoutEditor).setOnClickListener {
+            drawerLayout.closeDrawers()
+            startActivity(Intent(this, LayoutEditorActivity::class.java))
+        }
+        findViewById<View>(R.id.navItemSettings).setOnClickListener {
+            drawerLayout.closeDrawers()
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        // Dashboard Hero Action Buttons
+        findViewById<Button>(R.id.btnDashboardBroadcast).setOnClickListener {
+            checkPermissionsAndInit()
+        }
+        findViewById<Button>(R.id.btnDashboardConnect).setOnClickListener {
+            initializeBluetoothServices()
+            showPairedDevicesDialog()
+        }
+        findViewById<TextView>(R.id.btnDashboardClearLogs).setOnClickListener {
+            tvDashboardLogs.text = ""
+        }
+
+        // Dashboard Quick Launch Mode Cards
+        findViewById<View>(R.id.cardModeTrackpad).setOnClickListener { switchLayout(1) }
+        findViewById<View>(R.id.cardModeKeyboard).setOnClickListener { switchLayout(2) }
+        findViewById<View>(R.id.cardModeThinkpad).setOnClickListener { switchLayout(3) }
+        findViewById<View>(R.id.cardModeGamepad).setOnClickListener { switchLayout(4) }
+        findViewById<View>(R.id.cardModeMedia).setOnClickListener { switchLayout(5) }
+        findViewById<View>(R.id.cardModePresentation).setOnClickListener { switchLayout(6) }
+
+        // Back button dispatcher: drawer -> fullscreen -> dashboard -> exit
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (isFullscreen) {
+                if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    drawerLayout.closeDrawer(GravityCompat.START)
+                } else if (isFullscreen) {
                     exitFullscreen()
+                } else if (currentLayoutIndex != 0) {
+                    switchLayout(0)
                 } else {
                     if (System.currentTimeMillis() - backPressedTime < 2000) {
                         finish()
@@ -143,11 +249,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
         })
 
-        btnConnect = findViewById(R.id.btnConnect)
-        tvStatus = findViewById(R.id.tvStatus)
-        spinnerMode = findViewById(R.id.spinnerMode)
-        findViewById<Button>(R.id.btnSettings).setOnClickListener { startActivity(android.content.Intent(this, SettingsActivity::class.java)) }
-
+        // Content Views
         layoutTrackpadOnly = findViewById(R.id.layoutTrackpadOnly)
         layoutTrackpadKeyboard = findViewById(R.id.layoutTrackpadKeyboard)
         layoutThinkpad = findViewById(R.id.layoutThinkpad)
@@ -157,13 +259,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         layoutCustom = findViewById(R.id.layoutCustom) as FrameLayout
         
         layouts = arrayOf(
+            layoutDashboard,
             layoutTrackpadOnly,
             layoutTrackpadKeyboard,
             layoutThinkpad,
-            layoutMultimedia,
-            layoutPresentation,
             layoutGamepad,
-            layoutCustom
+            layoutMultimedia,
+            layoutPresentation
         )
 
         spinnerMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -173,19 +275,19 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        // pehle mode ka jugaad
+        // Trackpad 1 (Mouse Only)
         touchArea1 = findViewById(R.id.touchArea1)
         btnLeftClick1 = findViewById(R.id.btnLeftClick1)
         btnMiddleClick1 = findViewById(R.id.btnMiddleClick1)
         btnRightClick1 = findViewById(R.id.btnRightClick1)
 
-        // dusre ka saman
+        // Trackpad 2 (Trackpad + Keyboard)
         touchArea2 = findViewById(R.id.touchArea2)
         btnLeftClick2 = findViewById(R.id.btnLeftClick2)
         btnMiddleClick2 = findViewById(R.id.btnMiddleClick2)
         btnRightClick2 = findViewById(R.id.btnRightClick2)
         
-        // teesra thinkpad saman bind kar rhe
+        // Thinkpad Clit TrackPoint View
         layoutThinkpad = findViewById(R.id.layoutThinkpad) as FrameLayout
         val touchArea3 = findViewById<View>(R.id.touchArea3)
         thinkpadKeyboardView = com.example.bluetoothtrackpad.views.ThinkpadKeyboardView(this)
@@ -206,6 +308,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
         }
         
+        // Gamepad View
         gamepadView = com.example.bluetoothtrackpad.views.GamepadView(this)
         gamepadView.layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         layoutGamepad.addView(gamepadView)
@@ -213,95 +316,37 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         gyroSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
 
-        
         gamepadView.listener = object : com.example.bluetoothtrackpad.views.GamepadView.Listener {
             override fun onGamepadReport(buttons: Short, dpad: Byte, lx: Byte, ly: Byte, lt: Byte, rx: Byte, ry: Byte, rt: Byte) {
                 if (hostDevice == null) return
                 
-                if (currentLayoutIndex >= 5) { // Gamepads
-                    val b = buttons.toInt()
-                    val btnA = (b and 1) != 0
-                    val btnB = (b and 2) != 0
-                    val btnX = (b and 16) != 0
-                    val btnY = (b and 8) != 0
-                    val btnLB = (b and 64) != 0
-                    val btnRB = (b and 128) != 0
-                    val btnSelect = (b and 1024) != 0
-                    val btnStart = (b and 2048) != 0
-                    val btnGuide = (b and 4096) != 0
-                    val btnL3 = (b and 8192) != 0
-                    val btnR3 = (b and 16384) != 0
+                var hatVal = 8
+                val up = (dpad.toInt() and 1) != 0
+                val down = (dpad.toInt() and 2) != 0
+                val left = (dpad.toInt() and 4) != 0
+                val right = (dpad.toInt() and 8) != 0
+                if (up && right) hatVal = 1
+                else if (down && right) hatVal = 3
+                else if (down && left) hatVal = 5
+                else if (up && left) hatVal = 7
+                else if (up) hatVal = 0
+                else if (right) hatVal = 2
+                else if (down) hatVal = 4
+                else if (left) hatVal = 6
 
-                    var mask = 0
-                    if (btnA) mask = mask or (1 shl 0)
-                    if (btnB) mask = mask or (1 shl 1)
-                    if (btnX) mask = mask or (1 shl 2)
-                    if (btnY) mask = mask or (1 shl 3)
-                    if (btnLB) mask = mask or (1 shl 4)
-                    if (btnRB) mask = mask or (1 shl 5)
-                    if (btnSelect) mask = mask or (1 shl 6)
-                    if (btnStart) mask = mask or (1 shl 7)
-                    if (btnL3) mask = mask or (1 shl 8)
-                    if (btnR3) mask = mask or (1 shl 9)
-                    if (btnGuide) mask = mask or (1 shl 10)
+                val reportData = ByteArray(9)
+                reportData[0] = (buttons.toInt() and 0xFF).toByte()
+                reportData[1] = ((buttons.toInt() shr 8) and 0xFF).toByte()
+                reportData[2] = hatVal.toByte()
+                reportData[3] = lx
+                reportData[4] = ly
+                reportData[5] = lt
+                reportData[6] = rt
+                reportData[7] = rx
+                reportData[8] = ry
 
-                    var hatVal = 8
-                    val up = (dpad.toInt() and 1) != 0
-                    val down = (dpad.toInt() and 2) != 0
-                    val left = (dpad.toInt() and 4) != 0
-                    val right = (dpad.toInt() and 8) != 0
-                    if (up && right) hatVal = 1
-                    else if (down && right) hatVal = 3
-                    else if (down && left) hatVal = 5
-                    else if (up && left) hatVal = 7
-                    else if (up) hatVal = 0
-                    else if (right) hatVal = 2
-                    else if (down) hatVal = 4
-                    else if (left) hatVal = 6
-
-                    val reportData = ByteArray(9)
-                    reportData[0] = (mask and 0xFF).toByte()
-                    reportData[1] = ((mask shr 8) and 0xFF).toByte()
-                    reportData[2] = hatVal.toByte()
-                    reportData[3] = lx
-                    reportData[4] = ly
-                    reportData[5] = lt
-                    reportData[6] = rt
-                    reportData[7] = rx
-                    reportData[8] = ry
-
-                    reportExecutor.execute {
-                        hidDevice?.sendReport(hostDevice, HidUtils.XINPUT_REPORT_ID.toInt(), reportData)
-                    }
-                } else {
-                    var hatVal = 8
-                    val up = (dpad.toInt() and 1) != 0
-                    val down = (dpad.toInt() and 2) != 0
-                    val left = (dpad.toInt() and 4) != 0
-                    val right = (dpad.toInt() and 8) != 0
-                    if (up && right) hatVal = 1
-                    else if (down && right) hatVal = 3
-                    else if (down && left) hatVal = 5
-                    else if (up && left) hatVal = 7
-                    else if (up) hatVal = 0
-                    else if (right) hatVal = 2
-                    else if (down) hatVal = 4
-                    else if (left) hatVal = 6
-
-                    val reportData = ByteArray(9)
-                    reportData[0] = (buttons.toInt() and 0xFF).toByte()
-                    reportData[1] = ((buttons.toInt() shr 8) and 0xFF).toByte()
-                    reportData[2] = hatVal.toByte()
-                    reportData[3] = lx
-                    reportData[4] = ly
-                    reportData[5] = lt
-                    reportData[6] = rt
-                    reportData[7] = rx
-                    reportData[8] = ry
-                    
-                    reportExecutor.execute {
-                        hidDevice?.sendReport(hostDevice, HidUtils.XINPUT_REPORT_ID.toInt(), reportData)
-                    }
+                reportExecutor.execute {
+                    hidDevice?.sendReport(hostDevice, HidUtils.XINPUT_REPORT_ID.toInt(), reportData)
                 }
             }
         }
@@ -312,70 +357,20 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         btnClipboard = findViewById(R.id.btnClipboard)
         btnSpecialKeys = findViewById(R.id.btnSpecialKeys)
 
-        val sdpSettings = BluetoothHidDeviceAppSdpSettings(
-            "Android Trackpad",
-            "A virtual mouse and keyboard for your computer",
-            "Example Inc.",
-            0xC0.toByte(), // pc ko bata raha hai ki hum dono hain mouse bhi keyboard bhi
-            HidUtils.COMPOSITE_HID_DESCRIPTOR
-        )
-
-                val serviceIntent = Intent(this, HidService::class.java)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            startForegroundService(serviceIntent)
-        } else {
-            startService(serviceIntent)
-        }
-        
-        hidManager = HidManager.getInstance(this)
-        hidManager.initialize(sdpSettings, object : BluetoothHidDevice.Callback() {
-            override fun onConnectionStateChanged(device: BluetoothDevice?, state: Int) {
-                super.onConnectionStateChanged(device, state)
-                runOnUiThread {
-                    if (state == BluetoothProfile.STATE_CONNECTED) {
-                        hostDevice = device
-                        hidDevice = hidManager.getHidDevice()
-                        tvStatus.text = "Connected"
-                        broadcastTimeoutRunnable?.let { handler.removeCallbacks(it) }
-                        
-                        // Save last connected device MAC
-                        device?.address?.let { mac ->
-                            getSharedPreferences("BluetoothApp", android.content.Context.MODE_PRIVATE)
-                                .edit()
-                                .putString("last_device_mac", mac)
-                                .apply()
-                        }
-                    } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
-                        hostDevice = null
-                        tvStatus.text = "Disconnected"
-                    }
-                }
-            }
-            
-            override fun onAppStatusChanged(pluggedDevice: BluetoothDevice?, registered: Boolean) {
-                super.onAppStatusChanged(pluggedDevice, registered)
-                runOnUiThread {
-                    if (registered) {
-                        android.util.Log.d("HID", "App Registered Successfully")
-                    } else {
-                        tvStatus.text = "HID Reg Failed!"
-                        android.util.Log.e("HID", "App Registration Failed! Descriptor might be invalid.")
-                    }
-                }
-            }
-        })
-
         btnInit.setOnClickListener {
             checkPermissionsAndInit()
         }
 
         btnConnect.setOnClickListener {
+            initializeBluetoothServices()
             showPairedDevicesDialog()
         }
 
         setupTrackpad(touchArea1)
         setupTrackpad(touchArea2)
-        setupTrackpad(touchArea3)
+        if (touchArea3 != null) {
+            setupTrackpad(touchArea3)
+        }
         setupButtons()
         setupMultimedia()
         setupPresentation()
@@ -410,18 +405,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 val currentHid = hidDevice ?: hidManager.getHidDevice()
                 if (currentHid != null) {
                     try {
-                        tvStatus.text = "Connecting..."
+                        updateStatus("Connecting...", "Target: ${device.name ?: device.address}")
                         val success = currentHid.connect(device)
                         if (!success) {
                             Toast.makeText(this, "Failed. Try connecting from PC or Android Bluetooth Settings.", Toast.LENGTH_LONG).show()
+                            logEvent("Connect request failed to start")
                         }
                     } catch (e: SecurityException) {
                         Toast.makeText(this, "Android restricts this. Connect from PC or Android Bluetooth Settings instead.", Toast.LENGTH_LONG).show()
+                        logEvent("SecurityException connecting to device: ${e.message}")
                     } catch (e: Exception) {
                         Toast.makeText(this, "Failed to connect: ${e.message}", Toast.LENGTH_SHORT).show()
+                        logEvent("Error connecting: ${e.message}")
                     }
                 } else {
                     Toast.makeText(this, "HID Profile not ready. Broadcast first.", Toast.LENGTH_SHORT).show()
+                    logEvent("HID Profile not ready. Tap Broadcast first.")
                 }
             }
             .setNegativeButton("Cancel", null)
@@ -430,23 +429,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun switchLayout(index: Int) {
         currentLayoutIndex = index
+        drawerLayout.closeDrawers()
         
-        if (index < 7) {
-            for (i in 0 until 5) {
+        if (index < layouts.size) {
+            for (i in layouts.indices) {
                 layouts[i].visibility = if (i == index) View.VISIBLE else View.GONE
             }
-            layoutGamepad.visibility = if (index == 5 || index == 6 || index == 6) View.VISIBLE else View.GONE
             layoutCustom.visibility = View.GONE
         } else {
-            for (i in 0 until 5) {
-                layouts[i].visibility = View.GONE
+            for (view in layouts) {
+                view.visibility = View.GONE
             }
-            layoutGamepad.visibility = View.GONE
             layoutCustom.visibility = View.VISIBLE
             
             // Render custom layout dynamically
             layoutCustom.removeAllViews()
-            val customIdx = index - 7
+            val customIdx = index - layouts.size
             if (customIdx < customLayouts.size) {
                 val conf = customLayouts[customIdx]
                 val renderer = com.example.bluetoothtrackpad.views.CustomLayoutRenderer(this, conf, object : com.example.bluetoothtrackpad.views.CustomLayoutRenderer.Listener {
@@ -460,13 +458,26 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     }
                 })
                 layoutCustom.addView(renderer)
+                tvHeaderTitle.text = conf.name
                 requestedOrientation = if (conf.isLandscape) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 return
             }
         }
+
+        // Update Header Title
+        tvHeaderTitle.text = when (index) {
+            0 -> "Dashboard"
+            1 -> "Trackpad Only"
+            2 -> "Trackpad + Keyboard"
+            3 -> "Thinkpad Style"
+            4 -> "Xbox Gamepad"
+            5 -> "Media Remote"
+            6 -> "Presentation"
+            else -> "Custom Mode"
+        }
         
-        // Force Landscape for Gamepad (mode index 5)
-        if (index == 5 || index == 6) {
+        // Force Landscape for Gamepad (mode index 4)
+        if (index == 4) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         } else {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -474,35 +485,18 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     @SuppressLint("ClickableViewAccessibility")
-
     private fun setupMultimedia() {
-        findViewById<Button>(R.id.btnVolDown).setOnClickListener { sendConsumerReport(0x00EA) }
-        findViewById<Button>(R.id.btnVolUp).setOnClickListener { sendConsumerReport(0x00E9) }
-        findViewById<Button>(R.id.btnMute).setOnClickListener { sendConsumerReport(0x00E2) }
-        findViewById<Button>(R.id.btnPrevTrack).setOnClickListener { sendConsumerReport(0x00B6) }
-        findViewById<Button>(R.id.btnNextTrack).setOnClickListener { sendConsumerReport(0x00B5) }
-        findViewById<Button>(R.id.btnPlayPause).setOnClickListener { sendConsumerReport(0x00CD) }
-        findViewById<Button>(R.id.btnBrightDown).setOnClickListener { sendConsumerReport(0x0070) }
-        findViewById<Button>(R.id.btnBrightUp).setOnClickListener { sendConsumerReport(0x006F) }
-        
-        findViewById<Button>(R.id.btnDisplayMode).setOnClickListener {
-            if (hostDevice == null) return@setOnClickListener
-            // Win + P for Display Mode
-            val reportData = ByteArray(8)
-            reportData[0] = HidUtils.MOD_LEFT_SHIFT // Wait, Windows key is 0x08
-            reportData[0] = 0x08.toByte() // Left GUI (Windows key)
-            reportData[2] = 0x13.toByte() // 'P' key
-            reportExecutor.execute {
-                hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), reportData)
-                val releaseData = ByteArray(8)
-                hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), releaseData)
-            }
-        }
+        findViewById<Button>(R.id.btnVolumeDown)?.setOnClickListener { sendConsumerReport(0x00EA) }
+        findViewById<Button>(R.id.btnVolumeUp)?.setOnClickListener { sendConsumerReport(0x00E9) }
+        findViewById<Button>(R.id.btnMute)?.setOnClickListener { sendConsumerReport(0x00E2) }
+        findViewById<Button>(R.id.btnPrevTrack)?.setOnClickListener { sendConsumerReport(0x00B6) }
+        findViewById<Button>(R.id.btnNextTrack)?.setOnClickListener { sendConsumerReport(0x00B5) }
+        findViewById<Button>(R.id.btnPlayPause)?.setOnClickListener { sendConsumerReport(0x00CD) }
     }
 
     private fun setupPresentation() {
-        findViewById<Button>(R.id.btnF5).setOnClickListener {
-            // F5
+        findViewById<Button>(R.id.btnStartPresentation)?.setOnClickListener {
+            // F5 - Start Slideshow
             if (hostDevice == null) return@setOnClickListener
             val reportData = ByteArray(8)
             reportData[2] = 0x3E.toByte()
@@ -511,39 +505,32 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), ByteArray(8))
             }
         }
-        findViewById<Button>(R.id.btnEsc).setOnClickListener {
-            // Esc
+        findViewById<Button>(R.id.btnBlackScreen)?.setOnClickListener {
+            // 'B' key (0x05) - Blank Screen
+            sendKeyboardReport(0, 0x05)
+            Thread {
+                Thread.sleep(10)
+                sendKeyboardReport(0, 0)
+            }.start()
+        }
+        findViewById<Button>(R.id.btnPrevSlide)?.setOnClickListener {
             if (hostDevice == null) return@setOnClickListener
             val reportData = ByteArray(8)
-            reportData[2] = 0x29.toByte()
+            reportData[2] = 0x50.toByte() // Left Arrow
             reportExecutor.execute {
                 hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), reportData)
                 hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), ByteArray(8))
             }
         }
-        findViewById<Button>(R.id.btnPrevSlide).setOnClickListener {
-            // Left Arrow
+        findViewById<Button>(R.id.btnNextSlide)?.setOnClickListener {
             if (hostDevice == null) return@setOnClickListener
             val reportData = ByteArray(8)
-            reportData[2] = 0x50.toByte()
+            reportData[2] = 0x4F.toByte() // Right Arrow
             reportExecutor.execute {
                 hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), reportData)
                 hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), ByteArray(8))
             }
         }
-        findViewById<Button>(R.id.btnNextSlide).setOnClickListener {
-            // Right Arrow
-            if (hostDevice == null) return@setOnClickListener
-            val reportData = ByteArray(8)
-            reportData[2] = 0x4F.toByte()
-            reportExecutor.execute {
-                hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), reportData)
-                hidDevice?.sendReport(hostDevice, HidUtils.KEYBOARD_REPORT_ID.toInt(), ByteArray(8))
-            }
-        }
-        
-        val touchAreaPresentation = findViewById<View>(R.id.touchAreaPresentation)
-        setupTrackpad(touchAreaPresentation)
     }
 
     private fun setupButtons() {
@@ -671,9 +658,59 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
 
+    private fun logEvent(msg: String) {
+        val time = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
+        val logEntry = "[$time] $msg\n"
+        runOnUiThread {
+            if (::tvDashboardLogs.isInitialized) {
+                tvDashboardLogs.append(logEntry)
+                scrollDashboardLogs.post {
+                    scrollDashboardLogs.fullScroll(View.FOCUS_DOWN)
+                }
+            }
+        }
+    }
+
+    private fun updateStatus(
+        status: String,
+        details: String? = null,
+        isConnected: Boolean = false,
+        isBroadcasting: Boolean = false
+    ) {
+        runOnUiThread {
+            if (::tvStatus.isInitialized) tvStatus.text = status
+            if (::tvDrawerStatus.isInitialized) tvDrawerStatus.text = status
+            if (::tvDashboardStatusTitle.isInitialized) tvDashboardStatusTitle.text = status
+            if (::tvDashboardDeviceDetails.isInitialized) {
+                tvDashboardDeviceDetails.text = details ?: when {
+                    isConnected -> "Connected to host device"
+                    isBroadcasting -> "Discoverable as Xbox & Mouse/Keyboard"
+                    else -> "Ready for connection"
+                }
+            }
+
+            val dotRes = when {
+                isConnected -> R.drawable.dot_connected
+                isBroadcasting -> R.drawable.dot_broadcasting
+                else -> R.drawable.dot_disconnected
+            }
+            if (::dotStatus.isInitialized) dotStatus.setBackgroundResource(dotRes)
+            if (::dotDashboardStatus.isInitialized) dotDashboardStatus.setBackgroundResource(dotRes)
+
+            val tintColor = when {
+                isConnected -> 0xFF10B981.toInt() // Emerald
+                isBroadcasting -> 0xFF6366F1.toInt() // Indigo
+                else -> 0xFFA0A5BA.toInt() // Slate
+            }
+            if (::ivDashboardStatusIcon.isInitialized) ivDashboardStatusIcon.setColorFilter(tintColor)
+        }
+        logEvent(if (details != null) "$status: $details" else status)
+    }
+
     private fun enterFullscreen() {
         isFullscreen = true
         topBar.visibility = View.GONE
+        btnFullscreen.setImageResource(R.drawable.ic_fullscreen_exit)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, topBar).let { controller ->
             controller.hide(WindowInsetsCompat.Type.systemBars())
@@ -684,6 +721,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private fun exitFullscreen() {
         isFullscreen = false
         topBar.visibility = View.VISIBLE
+        btnFullscreen.setImageResource(R.drawable.ic_fullscreen)
         WindowCompat.setDecorFitsSystemWindows(window, true)
         WindowInsetsControllerCompat(window, topBar).show(WindowInsetsCompat.Type.systemBars())
     }
@@ -695,27 +733,56 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 Manifest.permission.BLUETOOTH_ADVERTISE,
             )
             if (permissionsToRequest.all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }) {
-                startDiscovery()
+                startResetAndDiscovery()
             } else {
                 requestPermissionLauncher.launch(permissionsToRequest)
             }
         } else {
+            startResetAndDiscovery()
+        }
+    }
+
+    private fun startResetAndDiscovery() {
+        val adapter = BluetoothAdapter.getDefaultAdapter()
+        if (adapter != null && adapter.isEnabled) {
+            updateStatus("Resetting BT (3s)...", "Cycling Bluetooth adapter")
+            Thread {
+                try {
+                    adapter.disable()
+                    Thread.sleep(3000)
+                    adapter.enable()
+                    var count = 0
+                    while (adapter.state != BluetoothAdapter.STATE_ON && count < 25) {
+                        Thread.sleep(200)
+                        count++
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("HID", "Bluetooth reset failed", e)
+                }
+                runOnUiThread {
+                    initializeBluetoothServices(force = true)
+                    startDiscovery()
+                }
+            }.start()
+        } else {
+            initializeBluetoothServices(force = true)
             startDiscovery()
         }
     }
 
     private fun startDiscovery() {
+        initializeBluetoothServices()
         hidManager.startDiscovery()
-        tvStatus.text = "Broadcasting (360s)"
+        updateStatus("Broadcasting (360s)", "Advertising HID SDP profile", isBroadcasting = true)
 
         broadcastTimeoutRunnable?.let { handler.removeCallbacks(it) }
         broadcastTimeoutRunnable = Runnable {
             if (hostDevice == null) {
-                tvStatus.text = "Timeout. Tap Broadcast."
+                updateStatus("Timeout", "Broadcast timed out. Tap Broadcast.")
                 Toast.makeText(this, "Broadcast timed out. Please try again.", Toast.LENGTH_LONG).show()
             }
         }
-        handler.postDelayed(broadcastTimeoutRunnable!!, 60000)
+        handler.postDelayed(broadcastTimeoutRunnable!!, 360000)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -905,7 +972,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         var dy = 0f
         
         // Portrait vs Landscape gyro axes
-        if (currentLayoutIndex == 5 || currentLayoutIndex == 6) { // Gamepad is Landscape
+        if (currentLayoutIndex == 4) { // Gamepad is Landscape
             dx = -event.values[0] * mult * 20f // Pitch
             dy = -event.values[1] * mult * 20f // Roll
         } else {
@@ -979,6 +1046,71 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    private var isBluetoothInitialized = false
+    private fun initializeBluetoothServices(force: Boolean = false) {
+        if (isBluetoothInitialized && !force) return
+        isBluetoothInitialized = true
+        val sdpSettings = BluetoothHidDeviceAppSdpSettings(
+            "Bluetooth Gamepad & Trackpad",
+            "Virtual Gamepad, Mouse and Keyboard",
+            "Google DeepMind",
+            0xC8.toByte(), // Combo Keyboard (0x80) + Pointing (0x40) + Gamepad (0x08)
+            HidUtils.COMPOSITE_HID_DESCRIPTOR
+        )
+
+        val serviceIntent = Intent(this, HidService::class.java)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent)
+        } else {
+            startService(serviceIntent)
+        }
+        
+        hidManager = HidManager.getInstance(this)
+        val callback = object : BluetoothHidDevice.Callback() {
+            override fun onConnectionStateChanged(device: BluetoothDevice?, state: Int) {
+                super.onConnectionStateChanged(device, state)
+                runOnUiThread {
+                    if (state == BluetoothProfile.STATE_CONNECTED) {
+                        hostDevice = device
+                        hidDevice = hidManager.getHidDevice()
+                        updateStatus("Connected", device?.name ?: device?.address ?: "Host PC", isConnected = true)
+                        broadcastTimeoutRunnable?.let { handler.removeCallbacks(it) }
+                        
+                        // Save last connected device MAC
+                        device?.address?.let { mac ->
+                            getSharedPreferences("BluetoothApp", android.content.Context.MODE_PRIVATE)
+                                .edit()
+                                .putString("last_device_mac", mac)
+                                .apply()
+                        }
+                    } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
+                        hostDevice = null
+                        updateStatus("Disconnected", "Bluetooth host disconnected")
+                    }
+                }
+            }
+            
+            override fun onAppStatusChanged(pluggedDevice: BluetoothDevice?, registered: Boolean) {
+                super.onAppStatusChanged(pluggedDevice, registered)
+                runOnUiThread {
+                    if (registered) {
+                        logEvent("HID Profile registered with system")
+                        android.util.Log.d("HID", "App Registered Successfully")
+                    } else {
+                        updateStatus("HID Reg Failed!", "App registration failed. Descriptor may be invalid.")
+                        android.util.Log.e("HID", "App Registration Failed! Descriptor might be invalid.")
+                    }
+                }
+            }
+        }
+
+        if (force) {
+            hidManager.reinitialize(sdpSettings, callback)
+        } else {
+            hidManager.initialize(sdpSettings, callback)
         }
     }
 }

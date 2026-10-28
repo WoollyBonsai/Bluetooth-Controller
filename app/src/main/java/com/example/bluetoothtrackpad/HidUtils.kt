@@ -92,30 +92,70 @@ object HidUtils {
         0x81.toByte(), 0x00.toByte(), //   Input (Data, Array)
         0xC0.toByte(), // End Collection
 
-        // gamepad ka swagat karo (ID 4)
-        
+        // ==========================================
+        // GAMEPAD SETUP (ID 5) - WINDOWS & LINUX COMPLIANT
+        // ==========================================
+        0x05.toByte(), 0x01.toByte(), // Usage Page (Generic Desktop)
+        0x09.toByte(), 0x05.toByte(), // Usage (Gamepad)
+        0xA1.toByte(), 0x01.toByte(), // Collection (Application)
+        0x85.toByte(), XINPUT_REPORT_ID, // Report ID (5)
 
-        // STANDARD WINDOWS-COMPLIANT GAMEPAD DESCRIPTOR (REPLACES PROPRIETARY XBOX)
-        0x05.toByte(), 0x01.toByte(), 0x09.toByte(), 0x05.toByte(), 0xA1.toByte(), 0x01.toByte(), 
-        0x85.toByte(), XINPUT_REPORT_ID,
-        0x05.toByte(), 0x09.toByte(), 0x19.toByte(), 0x01.toByte(), 0x29.toByte(), 0x10.toByte(), 
-        0x15.toByte(), 0x00.toByte(), 0x25.toByte(), 0x01.toByte(), 0x75.toByte(), 0x01.toByte(), 
-        0x95.toByte(), 0x10.toByte(), 0x81.toByte(), 0x02.toByte(), 
-        0x05.toByte(), 0x01.toByte(), 0x09.toByte(), 0x39.toByte(), 0x15.toByte(), 0x00.toByte(), 
-        0x25.toByte(), 0x07.toByte(), 0x35.toByte(), 0x00.toByte(), 0x46.toByte(), 0x3B.toByte(), 
-        0x01.toByte(), 0x65.toByte(), 0x14.toByte(), 0x75.toByte(), 0x04.toByte(), 0x95.toByte(), 
-        0x01.toByte(), 0x81.toByte(), 0x42.toByte(), 0x75.toByte(), 0x04.toByte(), 0x95.toByte(), 
-        0x01.toByte(), 0x81.toByte(), 0x03.toByte(), 
-        0x05.toByte(), 0x01.toByte(), 0x09.toByte(), 0x30.toByte(), 0x09.toByte(), 0x31.toByte(), 
-        0x15.toByte(), 0x00.toByte(), 0x26.toByte(), 0xFF.toByte(), 0x00.toByte(), 0x75.toByte(), 
-        0x08.toByte(), 0x95.toByte(), 0x02.toByte(), 0x81.toByte(), 0x02.toByte(), 
-        0x09.toByte(), 0x32.toByte(), 0x09.toByte(), 0x35.toByte(), 0x15.toByte(), 0x00.toByte(), 
-        0x26.toByte(), 0xFF.toByte(), 0x00.toByte(), 0x75.toByte(), 0x08.toByte(), 0x95.toByte(), 
-        0x02.toByte(), 0x81.toByte(), 0x02.toByte(), 
-        0x09.toByte(), 0x33.toByte(), 0x09.toByte(), 0x34.toByte(), 0x15.toByte(), 0x00.toByte(), 
-        0x26.toByte(), 0xFF.toByte(), 0x00.toByte(), 0x75.toByte(), 0x08.toByte(), 0x95.toByte(), 
-        0x02.toByte(), 0x81.toByte(), 0x02.toByte(), 
-        0xC0.toByte()
+        // 16 Gamepad Buttons (A, B, X, Y, LB, RB, View, Menu, Guide, L3, R3, etc.) - 2 Bytes
+        0x05.toByte(), 0x09.toByte(), //   Usage Page (Button)
+        0x19.toByte(), 0x01.toByte(), //   Usage Minimum (Button 1)
+        0x29.toByte(), 0x10.toByte(), //   Usage Maximum (Button 16)
+        0x15.toByte(), 0x00.toByte(), //   Logical Minimum (0)
+        0x25.toByte(), 0x01.toByte(), //   Logical Maximum (1)
+        0x75.toByte(), 0x01.toByte(), //   Report Size (1 bit per button)
+        0x95.toByte(), 0x10.toByte(), //   Report Count (16 buttons)
+        0x81.toByte(), 0x02.toByte(), //   Input (Data, Variable, Absolute)
+
+        // D-Pad / Hat Switch (8 directions: 0=Up, 1=Up-Right, ..., 7=Up-Left, 8=Center) - 1 Byte (4 bits + 4 padding)
+        0x05.toByte(), 0x01.toByte(), //   Usage Page (Generic Desktop)
+        0x09.toByte(), 0x39.toByte(), //   Usage (Hat Switch)
+        0x15.toByte(), 0x00.toByte(), //   Logical Minimum (0)
+        0x25.toByte(), 0x07.toByte(), //   Logical Maximum (7)
+        0x35.toByte(), 0x00.toByte(), //   Physical Minimum (0 deg)
+        0x46.toByte(), 0x3B.toByte(), 0x01.toByte(), // Physical Maximum (315 deg)
+        0x65.toByte(), 0x14.toByte(), //   Unit (Degrees)
+        0x75.toByte(), 0x04.toByte(), //   Report Size (4 bits)
+        0x95.toByte(), 0x01.toByte(), //   Report Count (1)
+        0x81.toByte(), 0x42.toByte(), //   Input (Data, Variable, Absolute, Null State)
+        0x75.toByte(), 0x04.toByte(), //   Report Size (4 bits padding)
+        0x95.toByte(), 0x01.toByte(), //   Report Count (1)
+        0x81.toByte(), 0x03.toByte(), //   Input (Constant, padding to round up to full byte)
+
+        // Left Analog Stick (X, Y) - 2 Bytes (0-255, 128 center)
+        0x05.toByte(), 0x01.toByte(), //   Usage Page (Generic Desktop)
+        0x09.toByte(), 0x30.toByte(), //   Usage (X - Left Stick Horizontal)
+        0x09.toByte(), 0x31.toByte(), //   Usage (Y - Left Stick Vertical)
+        0x15.toByte(), 0x00.toByte(), //   Logical Minimum (0)
+        0x26.toByte(), 0xFF.toByte(), 0x00.toByte(), // Logical Maximum (255)
+        0x75.toByte(), 0x08.toByte(), //   Report Size (8 bits)
+        0x95.toByte(), 0x02.toByte(), //   Report Count (2 axes: X and Y)
+        0x81.toByte(), 0x02.toByte(), //   Input (Data, Variable, Absolute)
+
+        // Analog Triggers (Simulation Controls: Brake for LT, Accelerator for RT) - 2 Bytes (0-255)
+        0x05.toByte(), 0x02.toByte(), //   Usage Page (Simulation Controls)
+        0x09.toByte(), 0xC5.toByte(), //   Usage (Brake - Left Trigger / LT)
+        0x09.toByte(), 0xC4.toByte(), //   Usage (Accelerator - Right Trigger / RT)
+        0x15.toByte(), 0x00.toByte(), //   Logical Minimum (0)
+        0x26.toByte(), 0xFF.toByte(), 0x00.toByte(), // Logical Maximum (255)
+        0x75.toByte(), 0x08.toByte(), //   Report Size (8 bits)
+        0x95.toByte(), 0x02.toByte(), //   Report Count (2 triggers: LT and RT)
+        0x81.toByte(), 0x02.toByte(), //   Input (Data, Variable, Absolute)
+
+        // Right Analog Stick (Z, Rz) - 2 Bytes (0-255, 128 center)
+        0x05.toByte(), 0x01.toByte(), //   Usage Page (Generic Desktop)
+        0x09.toByte(), 0x32.toByte(), //   Usage (Z - Right Stick Horizontal)
+        0x09.toByte(), 0x35.toByte(), //   Usage (Rz - Right Stick Vertical)
+        0x15.toByte(), 0x00.toByte(), //   Logical Minimum (0)
+        0x26.toByte(), 0xFF.toByte(), 0x00.toByte(), // Logical Maximum (255)
+        0x75.toByte(), 0x08.toByte(), //   Report Size (8 bits)
+        0x95.toByte(), 0x02.toByte(), //   Report Count (2 axes: Z and Rz)
+        0x81.toByte(), 0x02.toByte(), //   Input (Data, Variable, Absolute)
+
+        0xC0.toByte() // End Collection (Gamepad)
     )
 
 
