@@ -1,12 +1,12 @@
 <resources>
     <string name="app_name">Bluetooth Trackpad</string>
     <string-array name="mode_array">
-        <item>Dashboard</item>
-        <item>Trackpad Only</item>
-        <item>Trackpad + Keyboard</item>
-        <item>Thinkpad Style</item>
-        <item>Xbox Gamepad</item>
-        <item>Media Remote</item>
-        <item>Presentation Clicker</item>
+        <item>Home</item>
+        <item>Trackpad</item>
+        <item>Keyboard</item>
+        <item>ThinkPad</item>
+        <item>Gamepad</item>
+        <item>Media</item>
+        <item>Slides</item>
     </string-array>
 </resources>

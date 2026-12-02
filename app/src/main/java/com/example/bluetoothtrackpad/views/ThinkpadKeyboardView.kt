@@ -22,22 +22,24 @@ class ThinkpadKeyboardView @JvmOverloads constructor(
 
     var listener: Listener? = null
 
-    private val bgPaint = Paint().apply { color = Color.parseColor("#222222") }
-    private val keyPaint = Paint().apply { color = Color.parseColor("#333333"); style = Paint.Style.FILL }
-    private val keyPressedPaint = Paint().apply { color = Color.parseColor("#555555"); style = Paint.Style.FILL }
-    private val keyStrokePaint = Paint().apply { color = Color.parseColor("#111111"); style = Paint.Style.STROKE; strokeWidth = 4f }
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = 32f }
-    private val trackPointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.RED; style = Paint.Style.FILL }
-    private val trackPointStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#880000"); style = Paint.Style.STROKE; strokeWidth = 2f }
-    
-    private val mouseBtnLeftPaint = Paint().apply { color = Color.parseColor("#d83a3a"); style = Paint.Style.FILL }
-    private val mouseBtnMidPaint = Paint().apply { color = Color.parseColor("#2951cc"); style = Paint.Style.FILL }
-    private val mouseBtnRightPaint = Paint().apply { color = Color.parseColor("#d83a3a"); style = Paint.Style.FILL }
+    private val bgPaint = Paint().apply { color = Color.parseColor("#ECEEF1") }
+    private val trackpadSurfacePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#E2E5E9"); style = Paint.Style.FILL }
+    private val trackpadHintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#6B7280"); textAlign = Paint.Align.CENTER; textSize = 34f }
+    private val keyShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#CFD4DC"); style = Paint.Style.FILL }
+    private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
+    private val keyPressedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DCE0E6"); style = Paint.Style.FILL }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1C1E21"); textAlign = Paint.Align.CENTER; textSize = 32f }
+    private val trackPointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626"); style = Paint.Style.FILL }
+    private val trackPointShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#991B1B"); style = Paint.Style.FILL }
 
-    // Gboard-like key pop-up preview paints
-    private val keyPopupPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#252836"); style = Paint.Style.FILL }
-    private val keyPopupStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#6366F1"); style = Paint.Style.STROKE; strokeWidth = 3f }
-    private val popupTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = 52f; typeface = Typeface.DEFAULT_BOLD }
+    private val mouseBtnLeftPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626"); style = Paint.Style.FILL }
+    private val mouseBtnMidPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#374151"); style = Paint.Style.FILL }
+    private val mouseBtnRightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626"); style = Paint.Style.FILL }
+
+    // Gboard-like key pop-up preview paints (borderless with soft shadow depth)
+    private val keyPopupShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#9CA3AF"); style = Paint.Style.FILL }
+    private val keyPopupPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
+    private val popupTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626"); textAlign = Paint.Align.CENTER; textSize = 52f; typeface = Typeface.DEFAULT_BOLD }
 
     private data class DrawnKey(val key: KeyboardKey, val rect: RectF)
     private val drawnKeys = mutableListOf<DrawnKey>()
@@ -227,9 +229,10 @@ class ThinkpadKeyboardView @JvmOverloads constructor(
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
         if (isPortrait) {
-            canvas.drawRect(0f, 0f, width.toFloat(), height / 2f, Paint().apply { color = Color.parseColor("#1a1a1a") })
-            canvas.drawText("Trackpad Area", width / 2f, height / 4f, textPaint)
-            // Note: actual trackpad events for top half are routed to the parent/MainActivity
+            val padRect = RectF(20f, 16f, width - 20f, height / 2f - height * 0.08f - 12f)
+            canvas.drawRoundRect(RectF(padRect.left, padRect.top + 4f, padRect.right, padRect.bottom + 4f), 28f, 28f, keyShadowPaint)
+            canvas.drawRoundRect(padRect, 28f, 28f, keyPaint)
+            canvas.drawText("Trackpad", padRect.centerX(), padRect.centerY(), trackpadHintPaint)
         }
 
         canvas.save()
@@ -239,9 +242,12 @@ class ThinkpadKeyboardView @JvmOverloads constructor(
             val isPressed = pressedKeyCodes.contains(dk.key.hidCode) || (dk.key.isModifier && (currentModifiers.toInt() and dk.key.modifierMask.toInt()) != 0)
             
             val r = dk.rect
-            val inset = RectF(r.left + 4, r.top + 4, r.right - 4, r.bottom - 4)
-            canvas.drawRoundRect(inset, 8f, 8f, if (isPressed) keyPressedPaint else keyPaint)
-            canvas.drawRoundRect(inset, 8f, 8f, keyStrokePaint)
+            val inset = RectF(r.left + 4f, r.top + 4f, r.right - 4f, r.bottom - 5f)
+            if (!isPressed) {
+                val shadow = RectF(inset.left, inset.top + 4f, inset.right, inset.bottom + 4f)
+                canvas.drawRoundRect(shadow, 12f, 12f, keyShadowPaint)
+            }
+            canvas.drawRoundRect(inset, 12f, 12f, if (isPressed) keyPressedPaint else keyPaint)
             
             val textY = inset.centerY() - (textPaint.descent() + textPaint.ascent()) / 2
             canvas.drawText(dk.key.label, inset.centerX(), textY, textPaint)
@@ -259,21 +265,28 @@ class ThinkpadKeyboardView @JvmOverloads constructor(
                 r.centerX() + popupW / 2f,
                 r.top + 8f
             )
-            canvas.drawRoundRect(popupRect, 16f, 16f, keyPopupPaint)
-            canvas.drawRoundRect(popupRect, 16f, 16f, keyPopupStrokePaint)
+            val popupShadow = RectF(popupRect.left, popupRect.top + 6f, popupRect.right, popupRect.bottom + 6f)
+            canvas.drawRoundRect(popupShadow, 18f, 18f, keyPopupShadowPaint)
+            canvas.drawRoundRect(popupRect, 18f, 18f, keyPopupPaint)
             val popupTextY = popupRect.centerY() - (popupTextPaint.descent() + popupTextPaint.ascent()) / 2
             canvas.drawText(dk.key.label, popupRect.centerX(), popupTextY, popupTextPaint)
         }
 
-        // Draw Mouse Buttons (Portrait and Landscape)
-        canvas.drawRoundRect(RectF(leftBtnRect.left + 4, leftBtnRect.top + 4, leftBtnRect.right - 4, leftBtnRect.bottom - 4), 16f, 16f, mouseBtnLeftPaint)
-        canvas.drawRoundRect(RectF(midBtnRect.left + 4, midBtnRect.top + 4, midBtnRect.right - 4, midBtnRect.bottom - 4), 16f, 16f, mouseBtnMidPaint)
-        canvas.drawRoundRect(RectF(rightBtnRect.left + 4, rightBtnRect.top + 4, rightBtnRect.right - 4, rightBtnRect.bottom - 4), 16f, 16f, mouseBtnRightPaint)
+        // Draw Mouse Buttons (Portrait and Landscape) with soft drop shadows
+        val lRect = RectF(leftBtnRect.left + 6f, leftBtnRect.top + 6f, leftBtnRect.right - 6f, leftBtnRect.bottom - 8f)
+        val mRect = RectF(midBtnRect.left + 6f, midBtnRect.top + 6f, midBtnRect.right - 6f, midBtnRect.bottom - 8f)
+        val rRect = RectF(rightBtnRect.left + 6f, rightBtnRect.top + 6f, rightBtnRect.right - 6f, rightBtnRect.bottom - 8f)
+        for (mr in listOf(lRect, mRect, rRect)) {
+            canvas.drawRoundRect(RectF(mr.left, mr.top + 4f, mr.right, mr.bottom + 4f), 16f, 16f, keyShadowPaint)
+        }
+        canvas.drawRoundRect(lRect, 16f, 16f, mouseBtnLeftPaint)
+        canvas.drawRoundRect(mRect, 16f, 16f, mouseBtnMidPaint)
+        canvas.drawRoundRect(rRect, 16f, 16f, mouseBtnRightPaint)
 
         if (!isPortrait) {
             if (!trackPointRect.isEmpty) {
+                canvas.drawCircle(trackPointRect.centerX(), trackPointRect.centerY() + 3f, trackPointRect.width() / 2, trackPointShadow)
                 canvas.drawCircle(trackPointRect.centerX(), trackPointRect.centerY(), trackPointRect.width() / 2, trackPointPaint)
-                canvas.drawCircle(trackPointRect.centerX(), trackPointRect.centerY(), trackPointRect.width() / 2, trackPointStroke)
             }
         }
         canvas.restore()

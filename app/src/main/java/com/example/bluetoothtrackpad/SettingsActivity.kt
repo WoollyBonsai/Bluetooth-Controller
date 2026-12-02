@@ -68,19 +68,27 @@ class SettingsActivity : AppCompatActivity() {
         for (layout in layouts) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setPadding(0, 16, 0, 16)
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                setBackgroundResource(R.drawable.bg_card)
+                elevation = 8f
+                setPadding(28, 20, 20, 20)
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    setMargins(0, 0, 0, 18)
+                }
             }
 
             val tvName = TextView(this).apply {
-                text = "${layout.name} (${layout.widgets.size} items)"
-                setTextColor(Color.WHITE)
-                textSize = 16f
+                text = "${layout.name} (${layout.widgets.size})"
+                setTextColor(Color.parseColor("#1C1E21"))
+                textSize = 15f
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
 
             val btnEdit = Button(this).apply {
                 text = "Edit"
+                setBackgroundResource(R.drawable.bg_btn_secondary)
+                setTextColor(Color.parseColor("#1C1E21"))
+                elevation = 4f
                 setOnClickListener {
                     val intent = Intent(this@SettingsActivity, LayoutEditorActivity::class.java)
                     intent.putExtra("layout_id", layout.id)
@@ -90,7 +98,12 @@ class SettingsActivity : AppCompatActivity() {
             
             val btnDel = Button(this).apply {
                 text = "Del"
-                backgroundTintList = android.content.res.ColorStateList.valueOf(Color.RED)
+                setBackgroundResource(R.drawable.bg_btn_secondary)
+                setTextColor(Color.parseColor("#DC2626"))
+                elevation = 4f
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    setMargins(12, 0, 0, 0)
+                }
                 setOnClickListener {
                     val list = LayoutManager.getLayouts(this@SettingsActivity).filter { it.id != layout.id }
                     LayoutManager.saveLayouts(this@SettingsActivity, list)

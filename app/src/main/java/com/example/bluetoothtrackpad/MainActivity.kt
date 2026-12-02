@@ -466,14 +466,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         // Update Header Title
         tvHeaderTitle.text = when (index) {
-            0 -> "Dashboard"
-            1 -> "Trackpad Only"
-            2 -> "Trackpad + Keyboard"
-            3 -> "Thinkpad Style"
-            4 -> "Xbox Gamepad"
-            5 -> "Media Remote"
-            6 -> "Presentation"
-            else -> "Custom Mode"
+            0 -> "Home"
+            1 -> "Trackpad"
+            2 -> "Keyboard"
+            3 -> "ThinkPad"
+            4 -> "Gamepad"
+            5 -> "Media"
+            6 -> "Slides"
+            else -> "Custom"
         }
         
         // Force Landscape for Gamepad (mode index 4)
@@ -682,10 +682,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             if (::tvDrawerStatus.isInitialized) tvDrawerStatus.text = status
             if (::tvDashboardStatusTitle.isInitialized) tvDashboardStatusTitle.text = status
             if (::tvDashboardDeviceDetails.isInitialized) {
-                tvDashboardDeviceDetails.text = details ?: when {
-                    isConnected -> "Connected to host device"
-                    isBroadcasting -> "Discoverable as Xbox & Mouse/Keyboard"
-                    else -> "Ready for connection"
+                if (!details.isNullOrBlank()) {
+                    tvDashboardDeviceDetails.text = details
+                    tvDashboardDeviceDetails.visibility = View.VISIBLE
+                } else {
+                    tvDashboardDeviceDetails.visibility = View.GONE
                 }
             }
 
@@ -698,9 +699,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             if (::dotDashboardStatus.isInitialized) dotDashboardStatus.setBackgroundResource(dotRes)
 
             val tintColor = when {
-                isConnected -> 0xFF10B981.toInt() // Emerald
-                isBroadcasting -> 0xFF6366F1.toInt() // Indigo
-                else -> 0xFFA0A5BA.toInt() // Slate
+                isConnected -> 0xFF16A34A.toInt() // Green
+                isBroadcasting -> 0xFFD97706.toInt() // Yellow/Amber
+                else -> 0xFFDC2626.toInt() // Red
             }
             if (::ivDashboardStatusIcon.isInitialized) ivDashboardStatusIcon.setColorFilter(tintColor)
         }
@@ -728,14 +729,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun checkPermissionsAndInit() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val permissionsToRequest = arrayOf(
+            val permissionsToRequest = mutableListOf(
                 Manifest.permission.BLUETOOTH_CONNECT,
-                Manifest.permission.BLUETOOTH_ADVERTISE,
+                Manifest.permission.BLUETOOTH_ADVERTISE
             )
-            if (permissionsToRequest.all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            val missingBt = arrayOf(
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.BLUETOOTH_ADVERTISE
+            ).any { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+
+            if (!missingBt) {
                 startResetAndDiscovery()
             } else {
-                requestPermissionLauncher.launch(permissionsToRequest)
+                requestPermissionLauncher.launch(permissionsToRequest.toTypedArray())
             }
         } else {
             startResetAndDiscovery()
@@ -743,43 +752,34 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun startResetAndDiscovery() {
-        val adapter = BluetoothAdapter.getDefaultAdapter()
-        if (adapter != null && adapter.isEnabled) {
-            updateStatus("Resetting BT (3s)...", "Cycling Bluetooth adapter")
-            Thread {
-                try {
-                    adapter.disable()
-                    Thread.sleep(3000)
-                    adapter.enable()
-                    var count = 0
-                    while (adapter.state != BluetoothAdapter.STATE_ON && count < 25) {
-                        Thread.sleep(200)
-                        count++
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.e("HID", "Bluetooth reset failed", e)
-                }
-                runOnUiThread {
-                    initializeBluetoothServices(force = true)
-                    startDiscovery()
-                }
-            }.start()
-        } else {
-            initializeBluetoothServices(force = true)
-            startDiscovery()
+        val btManager = getSystemService(android.content.Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager
+        val adapter = btManager?.adapter ?: BluetoothAdapter.getDefaultAdapter()
+        if (adapter == null) {
+            Toast.makeText(this, "Bluetooth unsupported", Toast.LENGTH_SHORT).show()
+            return
         }
+        if (!adapter.isEnabled) {
+            updateStatus("BT Off", "Enable Bluetooth")
+            startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            return
+        }
+
+        // Only register if not already registered; avoid deprecated disable/enable race on Android 13+
+        val forceReRegister = ::hidManager.isInitialized && !hidManager.isAppRegistered
+        initializeBluetoothServices(force = forceReRegister)
+        startDiscovery()
     }
 
     private fun startDiscovery() {
         initializeBluetoothServices()
         hidManager.startDiscovery()
-        updateStatus("Broadcasting (360s)", "Advertising HID SDP profile", isBroadcasting = true)
+        updateStatus("Broadcasting", null, isBroadcasting = true)
 
         broadcastTimeoutRunnable?.let { handler.removeCallbacks(it) }
         broadcastTimeoutRunnable = Runnable {
             if (hostDevice == null) {
-                updateStatus("Timeout", "Broadcast timed out. Tap Broadcast.")
-                Toast.makeText(this, "Broadcast timed out. Please try again.", Toast.LENGTH_LONG).show()
+                updateStatus("Timed out", null)
+                Toast.makeText(this, "Timed out", Toast.LENGTH_SHORT).show()
             }
         }
         handler.postDelayed(broadcastTimeoutRunnable!!, 360000)
@@ -1004,6 +1004,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         super.onDestroy()
         reportExecutor.shutdown()
         broadcastTimeoutRunnable?.let { handler.removeCallbacks(it) }
+        if (hostDevice == null && ::hidManager.isInitialized) {
+            hidManager.shutdown()
+            stopService(Intent(this, HidService::class.java))
+        }
     }
     private fun sendXInputGamepadReport(
         lx: Int = 32768, ly: Int = 32768, rx: Int = 32768, ry: Int = 32768,
@@ -1049,10 +1053,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
-    private var isBluetoothInitialized = false
     private fun initializeBluetoothServices(force: Boolean = false) {
-        if (isBluetoothInitialized && !force) return
-        isBluetoothInitialized = true
         val sdpSettings = BluetoothHidDeviceAppSdpSettings(
             "Bluetooth Gamepad & Trackpad",
             "Virtual Gamepad, Mouse and Keyboard",
@@ -1088,7 +1089,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         }
                     } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
                         hostDevice = null
-                        updateStatus("Disconnected", "Bluetooth host disconnected")
+                        updateStatus("Disconnected", null)
                     }
                 }
             }
@@ -1097,11 +1098,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 super.onAppStatusChanged(pluggedDevice, registered)
                 runOnUiThread {
                     if (registered) {
-                        logEvent("HID Profile registered with system")
+                        hidDevice = hidManager.getHidDevice()
+                        logEvent("HID Ready")
                         android.util.Log.d("HID", "App Registered Successfully")
                     } else {
-                        updateStatus("HID Reg Failed!", "App registration failed. Descriptor may be invalid.")
-                        android.util.Log.e("HID", "App Registration Failed! Descriptor might be invalid.")
+                        updateStatus("HID Error", null)
+                        android.util.Log.e("HID", "App Registration Failed! Descriptor might be invalid or occupied.")
                     }
                 }
             }

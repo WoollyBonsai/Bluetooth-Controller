@@ -3,23 +3,29 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0E0E12"
+    android:background="#ECEEF1"
+    android:clipToPadding="false"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- 1. Connection Hero Card -->
+        <!-- 1. Connection Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
             android:background="@drawable/bg_card"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:elevation="5dp"
             android:orientation="vertical"
-            android:padding="16dp"
-            android:layout_marginBottom="16dp">
+            android:padding="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -31,10 +37,10 @@
                     android:id="@+id/ivDashboardStatusIcon"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:background="@drawable/bg_btn_icon"
-                    android:padding="8dp"
+                    android:background="@drawable/bg_status_pill"
+                    android:padding="9dp"
                     android:src="@drawable/ic_bluetooth"
-                    app:tint="#A0A5BA" />
+                    app:tint="#4B5563" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -48,18 +54,18 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Disconnected"
-                        android:textColor="#FFFFFF"
-                        android:textSize="18sp"
+                        android:textColor="#1C1E21"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvDashboardDeviceDetails"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Ready for connection"
-                        android:textColor="#8E92A4"
-                        android:textSize="13sp" />
+                        android:text=""
+                        android:textColor="#6B7280"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <View
@@ -73,56 +79,66 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:orientation="horizontal">
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:padding="2dp">
 
                 <Button
                     android:id="@+id/btnDashboardBroadcast"
                     android:layout_width="0dp"
                     android:layout_height="44dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_btn_primary"
-                    android:text="Broadcast (360s)"
+                    android:elevation="4dp"
+                    android:stateListAnimator="@null"
+                    android:text="Broadcast"
+                    android:textAllCaps="false"
                     android:textColor="#FFFFFF"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <Button
                     android:id="@+id/btnDashboardConnect"
                     android:layout_width="0dp"
                     android:layout_height="44dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_btn_secondary"
-                    android:text="Connect Paired"
-                    android:textColor="#E2E8F0"
-                    android:textSize="13sp"
+                    android:elevation="4dp"
+                    android:stateListAnimator="@null"
+                    android:text="Connect"
+                    android:textAllCaps="false"
+                    android:textColor="#1C1E21"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- 2. Live Connection Logs -->
+        <!-- 2. Event Logs -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="18dp"
             android:background="@drawable/bg_card"
+            android:elevation="4dp"
             android:orientation="vertical"
-            android:padding="14dp"
-            android:layout_marginBottom="16dp">
+            android:padding="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:layout_marginBottom="8dp">
+                android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Connection &amp; Event Logs"
-                    android:textColor="#E2E8F0"
+                    android:text="Logs"
+                    android:textColor="#1C1E21"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -132,7 +148,7 @@
                     android:layout_height="wrap_content"
                     android:padding="4dp"
                     android:text="Clear"
-                    android:textColor="#6366F1"
+                    android:textColor="#DC2626"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -140,252 +156,225 @@
             <ScrollView
                 android:id="@+id/scrollDashboardLogs"
                 android:layout_width="match_parent"
-                android:layout_height="120dp"
+                android:layout_height="96dp"
                 android:background="@drawable/bg_terminal"
-                android:padding="8dp">
+                android:padding="10dp">
 
                 <TextView
                     android:id="@+id/tvDashboardLogs"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:text="[System] App ready. Tap Broadcast to discover.\n"
-                    android:textColor="#38BDF8"
+                    android:text="[Ready] Tap Broadcast.\n"
+                    android:textColor="#15803D"
                     android:textSize="11sp" />
             </ScrollView>
         </LinearLayout>
 
-        <!-- 3. Quick Launch Modes -->
+        <!-- 3. Controller Modes -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:text="Select Controller Mode"
-            android:textColor="#A0A5BA"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="8dp"
+            android:text="Modes"
+            android:textColor="#4B5563"
             android:textSize="13sp"
             android:textStyle="bold" />
 
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:columnCount="2"
-            android:rowCount="3"
-            android:useDefaultMargins="true">
+            android:padding="2dp"
+            android:rowCount="3">
 
-            <!-- Card 1: Trackpad -->
+            <!-- Trackpad -->
             <LinearLayout
                 android:id="@+id/cardModeTrackpad"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
+                android:layout_margin="6dp"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
+                android:elevation="4dp"
                 android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:layout_margin="4dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:src="@drawable/ic_trackpad"
-                    app:tint="#6366F1" />
+                    app:tint="#4B5563" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Trackpad Only"
-                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="12dp"
+                    android:text="Trackpad"
+                    android:textColor="#1C1E21"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Smooth multi-touch surface"
-                    android:textColor="#8E92A4"
-                    android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Card 2: Trackpad + Keyboard -->
+            <!-- Keyboard -->
             <LinearLayout
                 android:id="@+id/cardModeKeyboard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
+                android:layout_margin="6dp"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
+                android:elevation="4dp"
                 android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:layout_margin="4dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:src="@drawable/ic_keyboard"
-                    app:tint="#38BDF8" />
+                    app:tint="#16A34A" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Trackpad + Keys"
-                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="12dp"
+                    android:text="Keyboard"
+                    android:textColor="#1C1E21"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Mouse with keyboard input"
-                    android:textColor="#8E92A4"
-                    android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Card 3: Thinkpad Style -->
+            <!-- ThinkPad -->
             <LinearLayout
                 android:id="@+id/cardModeThinkpad"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
+                android:layout_margin="6dp"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
+                android:elevation="4dp"
                 android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:layout_margin="4dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:src="@drawable/ic_trackpad"
-                    app:tint="#EF4444" />
+                    app:tint="#DC2626" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Thinkpad Style"
-                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="12dp"
+                    android:text="ThinkPad"
+                    android:textColor="#1C1E21"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TrackPoint nub &amp; keys"
-                    android:textColor="#8E92A4"
-                    android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Card 4: Gamepad -->
+            <!-- Gamepad -->
             <LinearLayout
                 android:id="@+id/cardModeGamepad"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
+                android:layout_margin="6dp"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
+                android:elevation="4dp"
                 android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:layout_margin="4dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:src="@drawable/ic_gamepad"
-                    app:tint="#10B981" />
+                    app:tint="#16A34A" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Xbox Gamepad"
-                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="12dp"
+                    android:text="Gamepad"
+                    android:textColor="#1C1E21"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Dual sticks, triggers &amp; ABXY"
-                    android:textColor="#8E92A4"
-                    android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Card 5: Media Remote -->
+            <!-- Media -->
             <LinearLayout
                 android:id="@+id/cardModeMedia"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
+                android:layout_margin="6dp"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
+                android:elevation="4dp"
                 android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:layout_margin="4dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:src="@drawable/ic_media"
-                    app:tint="#F59E0B" />
+                    app:tint="#D97706" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Media Remote"
-                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="12dp"
+                    android:text="Media"
+                    android:textColor="#1C1E21"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Volume, Play/Pause &amp; tracks"
-                    android:textColor="#8E92A4"
-                    android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Card 6: Presentation Remote -->
+            <!-- Slides -->
             <LinearLayout
                 android:id="@+id/cardModePresentation"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
+                android:layout_margin="6dp"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
+                android:elevation="4dp"
                 android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:layout_margin="4dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:src="@drawable/ic_presentation"
-                    app:tint="#EC4899" />
+                    app:tint="#DC2626" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Presentation"
-                    android:textColor="#FFFFFF"
+                    android:layout_marginStart="12dp"
+                    android:text="Slides"
+                    android:textColor="#1C1E21"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Slideshow &amp; pointer clicker"
-                    android:textColor="#8E92A4"
-                    android:textSize="11sp" />
             </LinearLayout>
         </GridLayout>
 

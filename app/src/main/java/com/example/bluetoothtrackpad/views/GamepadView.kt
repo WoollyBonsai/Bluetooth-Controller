@@ -36,19 +36,21 @@ class GamepadView @JvmOverloads constructor(
     // Touch pointers mapping
     private val activePointers = mutableMapOf<Int, String>()
 
-    // Paints
-    private val bgPaint = Paint().apply { color = Color.parseColor("#1a1a1a") }
-    private val btnUpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#333333"); style = Paint.Style.FILL }
-    private val btnDownPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#555555"); style = Paint.Style.FILL }
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = 40f; typeface = Typeface.DEFAULT_BOLD }
-    
-    private val stickBasePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#222222"); style = Paint.Style.FILL }
-    private val stickThumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#666666"); style = Paint.Style.FILL }
+    // Paints (Light / Soft Gray theme, soft shadows, Red/Green/Yellow/Charcoal — Zero Blue)
+    private val bgPaint = Paint().apply { color = Color.parseColor("#ECEEF1") }
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#CFD4DC"); style = Paint.Style.FILL }
+    private val btnUpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
+    private val btnDownPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DCE0E6"); style = Paint.Style.FILL }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1C1E21"); textAlign = Paint.Align.CENTER; textSize = 38f; typeface = Typeface.DEFAULT_BOLD }
 
-    private val colorA = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#34A853") } // Green
-    private val colorB = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#EA4335") } // Red
-    private val colorX = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#4285F4") } // Blue
-    private val colorY = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FBBC05") } // Yellow
+    private val stickBasePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DFE2E6"); style = Paint.Style.FILL }
+    private val stickThumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
+    private val dpadCapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
+
+    private val colorA = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#16A34A") } // Green
+    private val colorB = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626") } // Red
+    private val colorX = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#374151") } // Charcoal (no blue)
+    private val colorY = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D97706") } // Yellow / Amber
 
     // Rects & Centers
     private var leftStickCenter = PointF()
@@ -133,8 +135,8 @@ class GamepadView @JvmOverloads constructor(
             // Center Buttons
             val cw = w * 0.5f
             btns["W"] = RectF(cw - btnR, h * 0.15f - btnR, cw + btnR, h * 0.15f + btnR)
-            btns["Select"] = RectF(cw - unit * 2f, h * 0.4f - btnR*0.5f, cw - unit, h * 0.4f + btnR*0.5f)
-            btns["Start"] = RectF(cw + unit, h * 0.4f - btnR*0.5f, cw + unit * 2f, h * 0.4f + btnR*0.5f)
+            btns["Select"] = RectF(cw - unit * 2.55f, h * 0.4f - btnR * 0.72f, cw - unit * 0.7f, h * 0.4f + btnR * 0.72f)
+            btns["Start"] = RectF(cw + unit * 0.7f, h * 0.4f - btnR * 0.72f, cw + unit * 2.55f, h * 0.4f + btnR * 0.72f)
         } else {
             // PORTRAIT LAYOUT
             stickRadius = unit * 1.5f
@@ -181,42 +183,55 @@ class GamepadView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
         
-        // Draw Buttons
+        // Draw Buttons with soft depth shadows
         for ((name, rect) in btns) {
             val isPressed = activePointers.containsValue(name)
             val paint = if (isPressed) btnDownPaint else btnUpPaint
             
             if (name in listOf("A", "B", "X", "Y", "W")) {
+                if (!isPressed) {
+                    canvas.drawCircle(rect.centerX(), rect.centerY() + 5f, rect.width() / 2, shadowPaint)
+                }
                 canvas.drawCircle(rect.centerX(), rect.centerY(), rect.width() / 2, paint)
                 
                 val txtColor = when(name) {
                     "A" -> colorA; "B" -> colorB; "X" -> colorX; "Y" -> colorY; else -> textPaint
                 }
+                val prevColor = textPaint.color
                 textPaint.color = txtColor.color
                 canvas.drawText(name, rect.centerX(), rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
-                textPaint.color = Color.WHITE
+                textPaint.color = prevColor
             } else {
+                if (!isPressed) {
+                    canvas.drawRoundRect(RectF(rect.left, rect.top + 5f, rect.right, rect.bottom + 5f), 20f, 20f, shadowPaint)
+                }
                 canvas.drawRoundRect(rect, 20f, 20f, paint)
+                textPaint.color = Color.parseColor("#1C1E21")
                 canvas.drawText(name, rect.centerX(), rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
             }
         }
 
-        // Draw D-Pad
+        // Draw D-Pad with depth shadow
         canvas.drawCircle(dpadCenter.x, dpadCenter.y, dpadRadius, stickBasePaint)
         val dpadPressed = activePointers.containsValue("DPAD")
         if (dpadPressed) {
             canvas.drawCircle(dpadCenter.x, dpadCenter.y, dpadRadius * 0.8f, btnDownPaint)
         }
-        
-        canvas.drawRect(dpadCenter.x - dpadRadius * 0.3f, dpadCenter.y - dpadRadius, dpadCenter.x + dpadRadius * 0.3f, dpadCenter.y + dpadRadius, btnUpPaint)
-        canvas.drawRect(dpadCenter.x - dpadRadius, dpadCenter.y - dpadRadius * 0.3f, dpadCenter.x + dpadRadius, dpadCenter.y + dpadRadius * 0.3f, btnUpPaint)
+        val dVert = RectF(dpadCenter.x - dpadRadius * 0.3f, dpadCenter.y - dpadRadius * 0.9f, dpadCenter.x + dpadRadius * 0.3f, dpadCenter.y + dpadRadius * 0.9f)
+        val dHorz = RectF(dpadCenter.x - dpadRadius * 0.9f, dpadCenter.y - dpadRadius * 0.3f, dpadCenter.x + dpadRadius * 0.9f, dpadCenter.y + dpadRadius * 0.3f)
+        canvas.drawRoundRect(RectF(dVert.left, dVert.top + 4f, dVert.right, dVert.bottom + 4f), 14f, 14f, shadowPaint)
+        canvas.drawRoundRect(RectF(dHorz.left, dHorz.top + 4f, dHorz.right, dHorz.bottom + 4f), 14f, 14f, shadowPaint)
+        canvas.drawRoundRect(dVert, 14f, 14f, dpadCapPaint)
+        canvas.drawRoundRect(dHorz, 14f, 14f, dpadCapPaint)
 
         // Draw Left Stick
         canvas.drawCircle(leftStickCenter.x, leftStickCenter.y, stickRadius, stickBasePaint)
+        canvas.drawCircle(leftStickCurrent.x, leftStickCurrent.y + 5f, thumbRadius, shadowPaint)
         canvas.drawCircle(leftStickCurrent.x, leftStickCurrent.y, thumbRadius, stickThumbPaint)
         
         // Draw Right Stick
         canvas.drawCircle(rightStickCenter.x, rightStickCenter.y, stickRadius, stickBasePaint)
+        canvas.drawCircle(rightStickCurrent.x, rightStickCurrent.y + 5f, thumbRadius, shadowPaint)
         canvas.drawCircle(rightStickCurrent.x, rightStickCurrent.y, thumbRadius, stickThumbPaint)
     }
 
