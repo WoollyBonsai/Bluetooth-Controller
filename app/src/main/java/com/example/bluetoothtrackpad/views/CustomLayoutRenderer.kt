@@ -7,6 +7,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import com.example.bluetoothtrackpad.R
 import com.example.bluetoothtrackpad.models.CustomLayout
 import com.example.bluetoothtrackpad.models.LayoutWidget
 import com.example.bluetoothtrackpad.models.WidgetType
@@ -20,13 +22,18 @@ class CustomLayoutRenderer(context: Context, private val layoutConfig: CustomLay
     }
 
     init {
-        setBackgroundColor(Color.parseColor("#121212"))
+        setBackgroundColor(ContextCompat.getColor(context, R.color.bg_canvas))
         layoutConfig.widgets.forEach { widget ->
             val view = TextView(context).apply {
                 text = widget.label
-                setTextColor(Color.WHITE)
+                setTextColor(ContextCompat.getColor(context, R.color.text_on_accent))
                 gravity = android.view.Gravity.CENTER
-                setBackgroundColor(if (widget.type == WidgetType.BUTTON) Color.parseColor("#4CAF50") else Color.parseColor("#FF9800"))
+                setBackgroundColor(
+                    ContextCompat.getColor(
+                        context,
+                        if (widget.type == WidgetType.BUTTON) R.color.accent_green else R.color.accent_amber
+                    )
+                )
                 x = widget.x
                 y = widget.y
                 layoutParams = LayoutParams(widget.width.toInt(), widget.height.toInt())

@@ -6,6 +6,8 @@ import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.content.ContextCompat
+import com.example.bluetoothtrackpad.R
 import kotlin.math.*
 
 class GamepadView @JvmOverloads constructor(
@@ -36,21 +38,22 @@ class GamepadView @JvmOverloads constructor(
     // Touch pointers mapping
     private val activePointers = mutableMapOf<Int, String>()
 
-    // Paints (Light / Soft Gray theme, soft shadows, Red/Green/Yellow/Charcoal — Zero Blue)
-    private val bgPaint = Paint().apply { color = Color.parseColor("#ECEEF1") }
-    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#CFD4DC"); style = Paint.Style.FILL }
-    private val btnUpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
-    private val btnDownPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DCE0E6"); style = Paint.Style.FILL }
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1C1E21"); textAlign = Paint.Align.CENTER; textSize = 38f; typeface = Typeface.DEFAULT_BOLD }
+    // Theme-aware paints (Red/Green/Amber/White/Neutral Gray - Zero Blue)
+    private val primaryTextColor = ContextCompat.getColor(context, R.color.text_primary)
+    private val bgPaint = Paint().apply { color = ContextCompat.getColor(context, R.color.bg_canvas) }
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_shadow); style = Paint.Style.FILL }
+    private val btnUpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_surface); style = Paint.Style.FILL }
+    private val btnDownPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_surface_pressed); style = Paint.Style.FILL }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primaryTextColor; textAlign = Paint.Align.CENTER; textSize = 38f; typeface = Typeface.DEFAULT_BOLD }
 
-    private val stickBasePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DFE2E6"); style = Paint.Style.FILL }
-    private val stickThumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
-    private val dpadCapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
+    private val stickBasePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_stick_base); style = Paint.Style.FILL }
+    private val stickThumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_surface); style = Paint.Style.FILL }
+    private val dpadCapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_surface); style = Paint.Style.FILL }
 
-    private val colorA = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#16A34A") } // Green
-    private val colorB = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626") } // Red
-    private val colorX = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#374151") } // Charcoal (no blue)
-    private val colorY = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D97706") } // Yellow / Amber
+    private val colorA = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_green) } // Green
+    private val colorB = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_red) } // Red
+    private val colorX = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.text_secondary) } // High-contrast gray
+    private val colorY = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_amber) } // Amber
 
     // Rects & Centers
     private var leftStickCenter = PointF()
@@ -206,7 +209,7 @@ class GamepadView @JvmOverloads constructor(
                     canvas.drawRoundRect(RectF(rect.left, rect.top + 5f, rect.right, rect.bottom + 5f), 20f, 20f, shadowPaint)
                 }
                 canvas.drawRoundRect(rect, 20f, 20f, paint)
-                textPaint.color = Color.parseColor("#1C1E21")
+                textPaint.color = primaryTextColor
                 canvas.drawText(name, rect.centerX(), rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
             }
         }

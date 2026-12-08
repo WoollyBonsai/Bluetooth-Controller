@@ -6,7 +6,9 @@ import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.content.ContextCompat
 import com.example.bluetoothtrackpad.KeyboardKey
+import com.example.bluetoothtrackpad.R
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -22,24 +24,24 @@ class ThinkpadKeyboardView @JvmOverloads constructor(
 
     var listener: Listener? = null
 
-    private val bgPaint = Paint().apply { color = Color.parseColor("#ECEEF1") }
-    private val trackpadSurfacePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#E2E5E9"); style = Paint.Style.FILL }
-    private val trackpadHintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#6B7280"); textAlign = Paint.Align.CENTER; textSize = 34f }
-    private val keyShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#CFD4DC"); style = Paint.Style.FILL }
-    private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
-    private val keyPressedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DCE0E6"); style = Paint.Style.FILL }
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1C1E21"); textAlign = Paint.Align.CENTER; textSize = 32f }
-    private val trackPointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626"); style = Paint.Style.FILL }
-    private val trackPointShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#991B1B"); style = Paint.Style.FILL }
+    private val bgPaint = Paint().apply { color = ContextCompat.getColor(context, R.color.bg_canvas) }
+    private val trackpadSurfacePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_trackpad); style = Paint.Style.FILL }
+    private val trackpadHintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.text_muted); textAlign = Paint.Align.CENTER; textSize = 34f }
+    private val keyShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_shadow); style = Paint.Style.FILL }
+    private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_surface); style = Paint.Style.FILL }
+    private val keyPressedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_surface_pressed); style = Paint.Style.FILL }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.text_primary); textAlign = Paint.Align.CENTER; textSize = 32f }
+    private val trackPointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_red); style = Paint.Style.FILL }
+    private val trackPointShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_red_dark); style = Paint.Style.FILL }
 
-    private val mouseBtnLeftPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626"); style = Paint.Style.FILL }
-    private val mouseBtnMidPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#374151"); style = Paint.Style.FILL }
-    private val mouseBtnRightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626"); style = Paint.Style.FILL }
+    private val mouseBtnLeftPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_red); style = Paint.Style.FILL }
+    private val mouseBtnMidPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_charcoal); style = Paint.Style.FILL }
+    private val mouseBtnRightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_red); style = Paint.Style.FILL }
 
     // Gboard-like key pop-up preview paints (borderless with soft shadow depth)
-    private val keyPopupShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#9CA3AF"); style = Paint.Style.FILL }
-    private val keyPopupPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFFFF"); style = Paint.Style.FILL }
-    private val popupTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626"); textAlign = Paint.Align.CENTER; textSize = 52f; typeface = Typeface.DEFAULT_BOLD }
+    private val keyPopupShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_popup_shadow); style = Paint.Style.FILL }
+    private val keyPopupPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.bg_surface); style = Paint.Style.FILL }
+    private val popupTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.accent_red); textAlign = Paint.Align.CENTER; textSize = 52f; typeface = Typeface.DEFAULT_BOLD }
 
     private data class DrawnKey(val key: KeyboardKey, val rect: RectF)
     private val drawnKeys = mutableListOf<DrawnKey>()

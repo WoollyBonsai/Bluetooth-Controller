@@ -8,5 +8,6 @@
         <item>Gamepad</item>
         <item>Media</item>
         <item>Slides</item>
+        <item>Gyro</item>
     </string-array>
 </resources>

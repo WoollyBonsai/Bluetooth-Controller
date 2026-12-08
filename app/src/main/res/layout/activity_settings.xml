@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#ECEEF1"
+    android:background="@color/bg_canvas"
     android:clipToPadding="false">
 
     <LinearLayout
@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
             android:text="Settings"
-            android:textColor="#1C1E21"
+            android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -32,12 +32,21 @@
             android:padding="16dp">
 
             <Switch
+                android:id="@+id/switchDarkMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:text="Dark Mode"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp" />
+
+            <Switch
                 android:id="@+id/switchGyro"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:text="Gyroscope Mouse"
-                android:textColor="#1C1E21"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp" />
 
             <TextView
@@ -45,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
                 android:text="Sensitivity"
-                android:textColor="#4B5563" />
+                android:textColor="@color/text_secondary" />
 
             <SeekBar
                 android:id="@+id/seekSensitivity"
@@ -54,15 +63,15 @@
                 android:layout_marginBottom="20dp"
                 android:max="100"
                 android:progress="50"
-                android:progressTint="#16A34A"
-                android:thumbTint="#16A34A" />
+                android:progressTint="@color/accent_green"
+                android:thumbTint="@color/accent_green" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
                 android:text="Trackpad Buttons"
-                android:textColor="#4B5563" />
+                android:textColor="@color/text_secondary" />
 
             <Spinner
                 android:id="@+id/spinnerTrackpadBtnPos"
@@ -75,7 +84,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:text="Layouts"
-            android:textColor="#1C1E21"
+            android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -89,7 +98,7 @@
             android:stateListAnimator="@null"
             android:text="+ New Layout"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/text_on_accent"
             android:textStyle="bold" />
 
         <LinearLayout

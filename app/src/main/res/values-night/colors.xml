@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Charcoal Theme Palette (Red, Green, Amber, Neutral Charcoal/Gray - Zero Blue) -->
+    <color name="bg_canvas">#121214</color>
+    <color name="bg_top_bar">#1A1A1D</color>
+    <color name="bg_drawer">#161618</color>
+    <color name="bg_surface">#222226</color>
+    <color name="bg_surface_pressed">#2E2E34</color>
+    <color name="bg_trackpad">#1D1D21</color>
+    <color name="bg_stick_base">#2C2C32</color>
+    <color name="bg_status_pill">#2A2A2F</color>
+    <color name="bg_terminal">#18181B</color>
+    <color name="bg_shadow">#09090B</color>
+    <color name="bg_popup_shadow">#000000</color>
+    <color name="grid_line">#2D2D32</color>
+    <color name="axis_line">#4B4B52</color>
+
+    <color name="text_primary">#F3F4F6</color>
+    <color name="text_secondary">#D1D5DB</color>
+    <color name="text_muted">#9CA3AF</color>
+    <color name="text_on_accent">#FFFFFF</color>
+
+    <color name="accent_green">#22C55E</color>
+    <color name="accent_green_text">#4ADE80</color>
+    <color name="accent_red">#EF4444</color>
+    <color name="accent_red_dark">#B91C1C</color>
+    <color name="accent_amber">#F59E0B</color>
+    <color name="accent_yellow">#FACC15</color>
+    <color name="accent_charcoal">#52525B</color>
+
+    <color name="ripple_surface">#33FFFFFF</color>
+    <color name="ripple_primary">#40FFFFFF</color>
+</resources>

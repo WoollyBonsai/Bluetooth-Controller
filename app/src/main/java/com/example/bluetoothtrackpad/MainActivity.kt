@@ -32,8 +32,10 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.View
 import android.widget.*
+import com.example.bluetoothtrackpad.views.GyroTestView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -50,8 +52,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private lateinit var sensorManager: SensorManager
     private var gyroSensor: Sensor? = null
+    private var rotationSensor: Sensor? = null
     private var gyroAccumDx = 0f
     private var gyroAccumDy = 0f
+    private var lastGyroTimestampNs = 0L
+    private var lastRotAngles: FloatArray? = null
+    private var isGyroTestActive = false
+    private var isUpdatingSpinner = false
     private var currentLayoutIndex = 0
     private var customLayouts = mutableListOf<com.example.bluetoothtrackpad.models.CustomLayout>()
 
@@ -86,8 +93,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var layoutMultimedia: View
     private lateinit var layoutPresentation: View
     private lateinit var layoutGamepad: FrameLayout
+    private lateinit var layoutGyroTest: View
     private lateinit var layoutCustom: FrameLayout
     private lateinit var layouts: Array<View>
+
+    // Gyro Test & Trackpad Gyro UI
+    private lateinit var gyroTestView: GyroTestView
+    private lateinit var tvGyroSensorType: TextView
+    private lateinit var tvGyroRaw: TextView
+    private lateinit var tvGyroDelta: TextView
+    private lateinit var tvGyroSensLabel: TextView
+    private lateinit var btnGyroToggle: Button
+    private lateinit var btnGyroRecenter: Button
+    private lateinit var seekGyroSensitivity: SeekBar
+    private lateinit var btnGyroLeftClick: Button
+    private lateinit var btnGyroRightClick: Button
+    private lateinit var btnTrackpadGyroToggle: Button
 
     // pehla wala trackpad (sirf mouse)
     private lateinit var touchArea1: View
@@ -142,8 +163,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        SettingsManager.applyTheme(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        currentLayoutIndex = savedInstanceState?.getInt("layout_index", 0) ?: 0
 
         topBar = findViewById(R.id.topBar)
         drawerLayout = findViewById(R.id.drawerLayout)
@@ -200,6 +223,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         findViewById<View>(R.id.navItemGamepad).setOnClickListener { switchLayout(4) }
         findViewById<View>(R.id.navItemMedia).setOnClickListener { switchLayout(5) }
         findViewById<View>(R.id.navItemPresentation).setOnClickListener { switchLayout(6) }
+        findViewById<View>(R.id.navItemGyro).setOnClickListener { switchLayout(7) }
         findViewById<View>(R.id.navItemLayoutEditor).setOnClickListener {
             drawerLayout.closeDrawers()
             startActivity(Intent(this, LayoutEditorActivity::class.java))
@@ -207,6 +231,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         findViewById<View>(R.id.navItemSettings).setOnClickListener {
             drawerLayout.closeDrawers()
             startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        val tvNavTheme = findViewById<TextView>(R.id.tvNavTheme)
+        tvNavTheme.text = if (SettingsManager.isDarkMode(this)) "Light Mode" else "Dark Mode"
+        findViewById<View>(R.id.navItemTheme).setOnClickListener {
+            drawerLayout.closeDrawer(GravityCompat.START, false)
+            val nextDark = !SettingsManager.isDarkMode(this)
+            SettingsManager.setDarkMode(this, nextDark)
+            SettingsManager.applyTheme(this)
         }
 
         // Dashboard Hero Action Buttons
@@ -228,6 +260,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         findViewById<View>(R.id.cardModeGamepad).setOnClickListener { switchLayout(4) }
         findViewById<View>(R.id.cardModeMedia).setOnClickListener { switchLayout(5) }
         findViewById<View>(R.id.cardModePresentation).setOnClickListener { switchLayout(6) }
+        findViewById<View>(R.id.cardModeGyro).setOnClickListener { switchLayout(7) }
+        findViewById<View>(R.id.cardModeLayouts).setOnClickListener {
+            startActivity(Intent(this, LayoutEditorActivity::class.java))
+        }
 
         // Back button dispatcher: drawer -> fullscreen -> dashboard -> exit
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -256,6 +292,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         layoutMultimedia = findViewById(R.id.layoutMultimedia)
         layoutPresentation = findViewById(R.id.layoutPresentation)
         layoutGamepad = findViewById(R.id.layoutGamepad) as FrameLayout
+        layoutGyroTest = findViewById(R.id.layoutGyroTest)
         layoutCustom = findViewById(R.id.layoutCustom) as FrameLayout
         
         layouts = arrayOf(
@@ -265,7 +302,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             layoutThinkpad,
             layoutGamepad,
             layoutMultimedia,
-            layoutPresentation
+            layoutPresentation,
+            layoutGyroTest
         )
 
         spinnerMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -315,6 +353,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         gyroSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+        rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+            ?: sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
 
         gamepadView.listener = object : com.example.bluetoothtrackpad.views.GamepadView.Listener {
             override fun onGamepadReport(buttons: Short, dpad: Byte, lx: Byte, ly: Byte, lt: Byte, rx: Byte, ry: Byte, rt: Byte) {
@@ -371,6 +411,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         if (touchArea3 != null) {
             setupTrackpad(touchArea3)
         }
+        setupGyroTest()
         setupButtons()
         setupMultimedia()
         setupPresentation()
@@ -473,8 +514,19 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             4 -> "Gamepad"
             5 -> "Media"
             6 -> "Slides"
+            7 -> "Gyro"
             else -> "Custom"
         }
+
+        gyroAccumDx = 0f
+        gyroAccumDy = 0f
+        lastGyroTimestampNs = 0L
+        lastRotAngles = null
+        if (index == 7) {
+            isGyroTestActive = true
+            gyroTestView.isPointerActive = true
+        }
+        updateGyroToggleUi()
         
         // Force Landscape for Gamepad (mode index 4)
         if (index == 4) {
@@ -536,8 +588,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private fun setupButtons() {
         val buttonTouchListener = View.OnTouchListener { v, event ->
             val buttonMask = when (v.id) {
-                R.id.btnLeftClick1, R.id.btnLeftClick2 -> 1.toByte()
-                R.id.btnRightClick1, R.id.btnRightClick2 -> 2.toByte()
+                R.id.btnLeftClick1, R.id.btnLeftClick2, R.id.btnGyroLeftClick -> 1.toByte()
+                R.id.btnRightClick1, R.id.btnRightClick2, R.id.btnGyroRightClick -> 2.toByte()
                 R.id.btnMiddleClick1, R.id.btnMiddleClick2 -> 4.toByte()
                 else -> 0.toByte()
             }
@@ -564,6 +616,95 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         btnLeftClick2.setOnTouchListener(buttonTouchListener)
         btnRightClick2.setOnTouchListener(buttonTouchListener)
         btnMiddleClick2.setOnTouchListener(buttonTouchListener)
+
+        btnGyroLeftClick.setOnTouchListener(buttonTouchListener)
+        btnGyroRightClick.setOnTouchListener(buttonTouchListener)
+    }
+
+    private fun setupGyroTest() {
+        btnTrackpadGyroToggle = findViewById(R.id.btnTrackpadGyroToggle)
+        gyroTestView = findViewById(R.id.gyroTestView)
+        tvGyroSensorType = findViewById(R.id.tvGyroSensorType)
+        tvGyroRaw = findViewById(R.id.tvGyroRaw)
+        tvGyroDelta = findViewById(R.id.tvGyroDelta)
+        tvGyroSensLabel = findViewById(R.id.tvGyroSensLabel)
+        btnGyroToggle = findViewById(R.id.btnGyroToggle)
+        btnGyroRecenter = findViewById(R.id.btnGyroRecenter)
+        seekGyroSensitivity = findViewById(R.id.seekGyroSensitivity)
+        btnGyroLeftClick = findViewById(R.id.btnGyroLeftClick)
+        btnGyroRightClick = findViewById(R.id.btnGyroRightClick)
+
+        tvGyroSensorType.text = when {
+            gyroSensor != null -> "Sensor: Gyroscope"
+            rotationSensor != null -> "Sensor: Rotation Vector"
+            else -> "Sensor: Unavailable"
+        }
+
+        btnTrackpadGyroToggle.setOnClickListener {
+            val next = !SettingsManager.isGyroEnabled(this, 1)
+            SettingsManager.setGyroEnabled(this, 1, next)
+            SettingsManager.setGyroEnabled(this, -1, next)
+            gyroAccumDx = 0f
+            gyroAccumDy = 0f
+            lastGyroTimestampNs = 0L
+            lastRotAngles = null
+            updateGyroToggleUi()
+        }
+
+        btnGyroToggle.setOnClickListener {
+            isGyroTestActive = !isGyroTestActive
+            gyroTestView.isPointerActive = isGyroTestActive
+            gyroAccumDx = 0f
+            gyroAccumDy = 0f
+            lastGyroTimestampNs = 0L
+            lastRotAngles = null
+            updateGyroToggleUi()
+        }
+
+        btnGyroRecenter.setOnClickListener {
+            gyroAccumDx = 0f
+            gyroAccumDy = 0f
+            gyroTestView.recenter()
+            val (px, py) = gyroTestView.getPosition()
+            tvGyroDelta.text = "HID dX:0 dY:0 | Pos:($px, $py)"
+        }
+
+        val initialSens = SettingsManager.getSensitivity(this, -1).coerceIn(10, 100)
+        seekGyroSensitivity.progress = initialSens
+        tvGyroSensLabel.text = "Gain: $initialSens"
+        seekGyroSensitivity.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val clamped = progress.coerceAtLeast(10)
+                tvGyroSensLabel.text = "Gain: $clamped"
+                if (fromUser) {
+                    SettingsManager.setSensitivity(this@MainActivity, -1, clamped)
+                    SettingsManager.setSensitivity(this@MainActivity, 1, clamped)
+                }
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+
+        updateGyroToggleUi()
+    }
+
+    private fun updateGyroToggleUi() {
+        if (!::btnTrackpadGyroToggle.isInitialized) return
+        val trackpadGyroOn = SettingsManager.isGyroEnabled(this, 1)
+        btnTrackpadGyroToggle.text = if (trackpadGyroOn) "Gyro: On" else "Gyro: Off"
+        btnTrackpadGyroToggle.setTextColor(
+            ContextCompat.getColor(this, if (trackpadGyroOn) R.color.accent_green_text else R.color.text_secondary)
+        )
+
+        if (::btnGyroToggle.isInitialized) {
+            btnGyroToggle.text = if (isGyroTestActive) "Active" else "Paused"
+            btnGyroToggle.setBackgroundResource(
+                if (isGyroTestActive) R.drawable.bg_btn_primary else R.drawable.bg_btn_secondary
+            )
+            btnGyroToggle.setTextColor(
+                ContextCompat.getColor(this, if (isGyroTestActive) R.color.text_on_accent else R.color.accent_red)
+            )
+        }
     }
 
     private fun setupImmediateInput(editText: EditText) {
@@ -698,11 +839,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             if (::dotStatus.isInitialized) dotStatus.setBackgroundResource(dotRes)
             if (::dotDashboardStatus.isInitialized) dotDashboardStatus.setBackgroundResource(dotRes)
 
-            val tintColor = when {
-                isConnected -> 0xFF16A34A.toInt() // Green
-                isBroadcasting -> 0xFFD97706.toInt() // Yellow/Amber
-                else -> 0xFFDC2626.toInt() // Red
-            }
+            val tintColor = ContextCompat.getColor(
+                this,
+                when {
+                    isConnected -> R.color.accent_green
+                    isBroadcasting -> R.color.accent_amber
+                    else -> R.color.accent_red
+                }
+            )
             if (::ivDashboardStatusIcon.isInitialized) ivDashboardStatusIcon.setColorFilter(tintColor)
         }
         logEvent(if (details != null) "$status: $details" else status)
@@ -912,9 +1056,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
-        gyroSensor?.let {
+        val activeSensor = gyroSensor ?: rotationSensor
+        activeSensor?.let {
             sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
         }
+        lastGyroTimestampNs = 0L
+        lastRotAngles = null
+        val savedLayout = currentLayoutIndex
         
         // Update Trackpad button position
         val trackpadLayout = findViewById<LinearLayout>(R.id.layoutTrackpadOnly)
@@ -937,74 +1085,159 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val spinnerMode: android.widget.Spinner = findViewById(R.id.spinnerMode)
         val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, allOptions)
         
-        // To preserve selection, update adapter and add listener
-        val currentSelection = spinnerMode.selectedItemPosition
+        isUpdatingSpinner = true
         spinnerMode.adapter = adapter
-        
         spinnerMode.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                switchLayout(position)
+                if (!isUpdatingSpinner) {
+                    switchLayout(position)
+                }
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }
-        
-        if (currentSelection >= 0 && currentSelection < allOptions.size) {
-            spinnerMode.setSelection(currentSelection)
-        } else {
-            spinnerMode.setSelection(0)
+
+        val targetLayout = if (savedLayout in allOptions.indices) savedLayout else 0
+        spinnerMode.setSelection(targetLayout)
+        isUpdatingSpinner = false
+        switchLayout(targetLayout)
+
+        if (::seekGyroSensitivity.isInitialized) {
+            val sens = SettingsManager.getSensitivity(this, -1).coerceIn(10, 100)
+            seekGyroSensitivity.progress = sens
+            tvGyroSensLabel.text = "Gain: $sens"
         }
-        switchLayout(if (currentSelection >= 0) currentSelection else 0)
+        updateGyroToggleUi()
     }
 
     override fun onPause() {
         super.onPause()
         sensorManager.unregisterListener(this)
+        lastGyroTimestampNs = 0L
+        lastRotAngles = null
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
-        if (event == null || event.sensor.type != Sensor.TYPE_GYROSCOPE) return
-        if (!SettingsManager.isGyroEnabled(this, currentLayoutIndex)) return
-        
-        val sensitivity = SettingsManager.getSensitivity(this, currentLayoutIndex)
-        val mult = (sensitivity / 50f) * 15f // 50 is default
-        
-        var dx = 0f
-        var dy = 0f
-        
-        // Portrait vs Landscape gyro axes
-        if (currentLayoutIndex == 4) { // Gamepad is Landscape
-            dx = -event.values[0] * mult * 20f // Pitch
-            dy = -event.values[1] * mult * 20f // Roll
+        if (event == null) return
+
+        val isTestMode = currentLayoutIndex == 7
+        val shouldMoveHid = if (isTestMode) {
+            isGyroTestActive
         } else {
-            dx = -event.values[1] * mult * 20f // Roll
-            dy = event.values[0] * mult * 20f // Pitch
+            SettingsManager.isGyroEnabled(this, currentLayoutIndex)
         }
-        
-        // Eliminate sensor noise to prevent drift when still
-        if (Math.abs(dx) < 0.2f) dx = 0f
-        if (Math.abs(dy) < 0.2f) dy = 0f
-        
-        // Accumulate fractional pixels to allow smooth slow movements
-        gyroAccumDx += dx
-        gyroAccumDy += dy
-        
+
+        if (!isTestMode && !shouldMoveHid) return
+
+        var wx = 0f
+        var wy = 0f
+        var wz = 0f
+        val dt = if (lastGyroTimestampNs > 0L) {
+            ((event.timestamp - lastGyroTimestampNs) / 1_000_000_000f).coerceIn(0.002f, 0.05f)
+        } else {
+            0.01f
+        }
+        lastGyroTimestampNs = event.timestamp
+
+        when (event.sensor.type) {
+            Sensor.TYPE_GYROSCOPE -> {
+                wx = event.values[0]
+                wy = event.values[1]
+                wz = event.values[2]
+            }
+            Sensor.TYPE_GAME_ROTATION_VECTOR, Sensor.TYPE_ROTATION_VECTOR -> {
+                val rotMatrix = FloatArray(9)
+                val orientation = FloatArray(3)
+                SensorManager.getRotationMatrixFromVector(rotMatrix, event.values)
+                SensorManager.getOrientation(rotMatrix, orientation)
+                val prev = lastRotAngles
+                lastRotAngles = orientation.clone()
+                if (prev == null) return
+                var dAzimuth = orientation[0] - prev[0]
+                if (dAzimuth > Math.PI) dAzimuth -= (2.0 * Math.PI).toFloat()
+                if (dAzimuth < -Math.PI) dAzimuth += (2.0 * Math.PI).toFloat()
+                wz = -dAzimuth / dt
+                wx = -(orientation[1] - prev[1]) / dt
+                wy = -(orientation[2] - prev[2]) / dt
+            }
+            else -> return
+        }
+
+        if (isTestMode && ::tvGyroRaw.isInitialized) {
+            tvGyroRaw.text = String.format(Locale.US, "Raw  X:%+.2f  Y:%+.2f  Z:%+.2f", wx, wy, wz)
+        }
+
+        if (!shouldMoveHid) {
+            gyroAccumDx = 0f
+            gyroAccumDy = 0f
+            return
+        }
+
+        val sensitivity = if (isTestMode) {
+            SettingsManager.getSensitivity(this, -1)
+        } else {
+            SettingsManager.getSensitivity(this, currentLayoutIndex)
+        }
+        val scale = (sensitivity / 50f) * 900f
+
+        @Suppress("DEPRECATION")
+        val displayRot = windowManager.defaultDisplay?.rotation ?: Surface.ROTATION_0
+        val rawVx: Float
+        val rawVy: Float
+        if (currentLayoutIndex == 4 || displayRot == Surface.ROTATION_90) {
+            rawVx = -(wx * 0.7f + wz * 0.7f)
+            rawVy = wy
+        } else if (displayRot == Surface.ROTATION_270) {
+            rawVx = (wx * 0.7f - wz * 0.7f)
+            rawVy = -wy
+        } else {
+            // Portrait: clockwise yaw right produces negative Y (upright) and negative Z (flat)
+            rawVx = -(wy * 0.75f + wz * 0.75f)
+            rawVy = -wx
+        }
+
+        val deadzone = 0.025f
+        val cleanVx = if (Math.abs(rawVx) < deadzone) 0f else rawVx
+        val cleanVy = if (Math.abs(rawVy) < deadzone) 0f else rawVy
+
+        val dxFloat = cleanVx * dt * scale
+        val dyFloat = cleanVy * dt * scale
+
+        if (isTestMode && ::gyroTestView.isInitialized && (dxFloat != 0f || dyFloat != 0f)) {
+            gyroTestView.movePointer(dxFloat * 0.45f, dyFloat * 0.45f)
+        }
+
+        gyroAccumDx += dxFloat
+        gyroAccumDy += dyFloat
+
         val sendDx = gyroAccumDx.toInt()
         val sendDy = gyroAccumDy.toInt()
 
         if (sendDx != 0 || sendDy != 0) {
             gyroAccumDx -= sendDx
             gyroAccumDy -= sendDy
+            if (isTestMode && ::tvGyroDelta.isInitialized) {
+                val (px, py) = gyroTestView.getPosition()
+                tvGyroDelta.text = String.format(Locale.US, "HID dX:%+d dY:%+d | Pos:(%d, %d)", sendDx, sendDy, px, py)
+            }
             sendMouseReport(sendDx, sendDy, 0, null)
+        } else if (isTestMode && ::tvGyroDelta.isInitialized && (dxFloat != 0f || dyFloat != 0f)) {
+            val (px, py) = gyroTestView.getPosition()
+            tvGyroDelta.text = String.format(Locale.US, "HID dX:0 dY:0 | Pos:(%d, %d)", px, py)
         }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("layout_index", currentLayoutIndex)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         reportExecutor.shutdown()
         broadcastTimeoutRunnable?.let { handler.removeCallbacks(it) }
-        if (hostDevice == null && ::hidManager.isInitialized) {
+        if (!isChangingConfigurations && hostDevice == null && ::hidManager.isInitialized) {
             hidManager.shutdown()
             stopService(Intent(this, HidService::class.java))
         }

@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.example.bluetoothtrackpad.models.CustomLayout
 import com.example.bluetoothtrackpad.models.LayoutWidget
 import com.example.bluetoothtrackpad.models.WidgetType
@@ -32,20 +33,21 @@ class LayoutEditorActivity : AppCompatActivity() {
         
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#121212"))
+            setBackgroundColor(ContextCompat.getColor(this@LayoutEditorActivity, R.color.bg_canvas))
         }
 
         val toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(16, 16, 16, 16)
-            setBackgroundColor(Color.parseColor("#1f1f1f"))
+            setBackgroundColor(ContextCompat.getColor(this@LayoutEditorActivity, R.color.bg_top_bar))
         }
 
-        val btnAddBtn = Button(this).apply { text = "+Btn" }
-        val btnAddDpad = Button(this).apply { text = "+D-Pad" }
-        val btnAddJoy = Button(this).apply { text = "+Stick" }
-        val btnSettings = Button(this).apply { text = "Name" }
-        val btnSave = Button(this).apply { text = "Save" }
+        val btnColor = ContextCompat.getColor(this, R.color.text_primary)
+        val btnAddBtn = Button(this).apply { text = "+Btn"; setTextColor(btnColor) }
+        val btnAddDpad = Button(this).apply { text = "+D-Pad"; setTextColor(btnColor) }
+        val btnAddJoy = Button(this).apply { text = "+Stick"; setTextColor(btnColor) }
+        val btnSettings = Button(this).apply { text = "Name"; setTextColor(btnColor) }
+        val btnSave = Button(this).apply { text = "Save"; setTextColor(ContextCompat.getColor(this@LayoutEditorActivity, R.color.accent_green_text)) }
 
         toolbar.addView(btnAddBtn)
         toolbar.addView(btnAddDpad)
@@ -58,7 +60,7 @@ class LayoutEditorActivity : AppCompatActivity() {
 
         canvas = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-            setBackgroundColor(Color.parseColor("#2a2a2a"))
+            setBackgroundColor(ContextCompat.getColor(this@LayoutEditorActivity, R.color.bg_canvas))
         }
 
         root.addView(toolbar)
@@ -109,7 +111,12 @@ class LayoutEditorActivity : AppCompatActivity() {
             text = widget.label
             setTextColor(Color.WHITE)
             gravity = android.view.Gravity.CENTER
-            setBackgroundColor(if (widget.type == WidgetType.BUTTON) Color.parseColor("#4CAF50") else Color.parseColor("#FF9800"))
+            setBackgroundColor(
+                ContextCompat.getColor(
+                    this@LayoutEditorActivity,
+                    if (widget.type == WidgetType.BUTTON) R.color.accent_green else R.color.accent_amber
+                )
+            )
             x = widget.x
             y = widget.y
             layoutParams = FrameLayout.LayoutParams(widget.width.toInt(), widget.height.toInt())

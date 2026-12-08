@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light / Soft Gray Theme Palette (Red, Green, Amber, White, Neutral Gray - Zero Blue) -->
+    <color name="bg_canvas">#ECEEF1</color>
+    <color name="bg_top_bar">#F7F8FA</color>
+    <color name="bg_drawer">#F5F6F8</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_surface_pressed">#DCE0E6</color>
+    <color name="bg_trackpad">#E2E5E9</color>
+    <color name="bg_stick_base">#DFE2E6</color>
+    <color name="bg_status_pill">#ECEEF1</color>
+    <color name="bg_terminal">#E4E7EC</color>
+    <color name="bg_shadow">#CFD4DC</color>
+    <color name="bg_popup_shadow">#9CA3AF</color>
+    <color name="grid_line">#E5E7EB</color>
+    <color name="axis_line">#D1D5DB</color>
+
+    <color name="text_primary">#1C1E21</color>
+    <color name="text_secondary">#4B5563</color>
+    <color name="text_muted">#6B7280</color>
+    <color name="text_on_accent">#FFFFFF</color>
+
+    <color name="accent_green">#16A34A</color>
+    <color name="accent_green_text">#15803D</color>
+    <color name="accent_red">#DC2626</color>
+    <color name="accent_red_dark">#991B1B</color>
+    <color name="accent_amber">#D97706</color>
+    <color name="accent_yellow">#EAB308</color>
+    <color name="accent_charcoal">#374151</color>
+
+    <color name="ripple_surface">#1F000000</color>
+    <color name="ripple_primary">#40FFFFFF</color>
+</resources>

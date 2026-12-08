@@ -1,7 +1,6 @@
 package com.example.bluetoothtrackpad
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
@@ -13,15 +12,23 @@ import android.widget.Spinner
 import android.widget.AdapterView
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 
 class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
         
+        val switchDarkMode = findViewById<Switch>(R.id.switchDarkMode)
         val switchGyro = findViewById<Switch>(R.id.switchGyro)
         val seekSensitivity = findViewById<SeekBar>(R.id.seekSensitivity)
         val spinnerBtnPos = findViewById<Spinner>(R.id.spinnerTrackpadBtnPos)
+
+        switchDarkMode.isChecked = SettingsManager.isDarkMode(this)
+        switchDarkMode.setOnCheckedChangeListener { _, isChecked ->
+            SettingsManager.setDarkMode(this, isChecked)
+            SettingsManager.applyTheme(this)
+        }
 
         switchGyro.isChecked = SettingsManager.isGyroEnabled(this, -1) // -1 for default layouts
         seekSensitivity.progress = SettingsManager.getSensitivity(this, -1)
@@ -79,7 +86,7 @@ class SettingsActivity : AppCompatActivity() {
 
             val tvName = TextView(this).apply {
                 text = "${layout.name} (${layout.widgets.size})"
-                setTextColor(Color.parseColor("#1C1E21"))
+                setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.text_primary))
                 textSize = 15f
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
@@ -87,7 +94,7 @@ class SettingsActivity : AppCompatActivity() {
             val btnEdit = Button(this).apply {
                 text = "Edit"
                 setBackgroundResource(R.drawable.bg_btn_secondary)
-                setTextColor(Color.parseColor("#1C1E21"))
+                setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.text_primary))
                 elevation = 4f
                 setOnClickListener {
                     val intent = Intent(this@SettingsActivity, LayoutEditorActivity::class.java)
@@ -99,7 +106,7 @@ class SettingsActivity : AppCompatActivity() {
             val btnDel = Button(this).apply {
                 text = "Del"
                 setBackgroundResource(R.drawable.bg_btn_secondary)
-                setTextColor(Color.parseColor("#DC2626"))
+                setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.accent_red))
                 elevation = 4f
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     setMargins(12, 0, 0, 0)

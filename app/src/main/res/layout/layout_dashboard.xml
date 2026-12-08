@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#ECEEF1"
+    android:background="@color/bg_canvas"
     android:clipToPadding="false"
     android:fillViewport="true">
 
@@ -40,7 +40,7 @@
                     android:background="@drawable/bg_status_pill"
                     android:padding="9dp"
                     android:src="@drawable/ic_bluetooth"
-                    app:tint="#4B5563" />
+                    app:tint="@color/text_secondary" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -54,7 +54,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Disconnected"
-                        android:textColor="#1C1E21"
+                        android:textColor="@color/text_primary"
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
@@ -63,7 +63,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text=""
-                        android:textColor="#6B7280"
+                        android:textColor="@color/text_muted"
                         android:textSize="12sp"
                         android:visibility="gone" />
                 </LinearLayout>
@@ -95,7 +95,7 @@
                     android:stateListAnimator="@null"
                     android:text="Broadcast"
                     android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/text_on_accent"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -110,7 +110,7 @@
                     android:stateListAnimator="@null"
                     android:text="Connect"
                     android:textAllCaps="false"
-                    android:textColor="#1C1E21"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -138,7 +138,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Logs"
-                    android:textColor="#1C1E21"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -148,7 +148,7 @@
                     android:layout_height="wrap_content"
                     android:padding="4dp"
                     android:text="Clear"
-                    android:textColor="#DC2626"
+                    android:textColor="@color/accent_red"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -166,7 +166,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
                     android:text="[Ready] Tap Broadcast.\n"
-                    android:textColor="#15803D"
+                    android:textColor="@color/accent_green_text"
                     android:textSize="11sp" />
             </ScrollView>
         </LinearLayout>
@@ -178,7 +178,7 @@
             android:layout_marginStart="4dp"
             android:layout_marginBottom="8dp"
             android:text="Modes"
-            android:textColor="#4B5563"
+            android:textColor="@color/text_secondary"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -189,7 +189,7 @@
             android:clipToPadding="false"
             android:columnCount="2"
             android:padding="2dp"
-            android:rowCount="3">
+            android:rowCount="4">
 
             <!-- Trackpad -->
             <LinearLayout
@@ -210,14 +210,14 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_trackpad"
-                    app:tint="#4B5563" />
+                    app:tint="@color/text_secondary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="Trackpad"
-                    android:textColor="#1C1E21"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -241,14 +241,14 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_keyboard"
-                    app:tint="#16A34A" />
+                    app:tint="@color/accent_green" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="Keyboard"
-                    android:textColor="#1C1E21"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -272,14 +272,14 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_trackpad"
-                    app:tint="#DC2626" />
+                    app:tint="@color/accent_red" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="ThinkPad"
-                    android:textColor="#1C1E21"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -303,14 +303,14 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_gamepad"
-                    app:tint="#16A34A" />
+                    app:tint="@color/accent_green" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="Gamepad"
-                    android:textColor="#1C1E21"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -334,14 +334,14 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_media"
-                    app:tint="#D97706" />
+                    app:tint="@color/accent_amber" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="Media"
-                    android:textColor="#1C1E21"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -365,14 +365,76 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_presentation"
-                    app:tint="#DC2626" />
+                    app:tint="@color/accent_red" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="Slides"
-                    android:textColor="#1C1E21"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Gyro -->
+            <LinearLayout
+                android:id="@+id/cardModeGyro"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:elevation="4dp"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_gyro"
+                    app:tint="@color/accent_amber" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="Gyro"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Layouts -->
+            <LinearLayout
+                android:id="@+id/cardModeLayouts"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:elevation="4dp"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_settings"
+                    app:tint="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="Layouts"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
